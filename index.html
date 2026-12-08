@@ -485,7 +485,66 @@ body.theme-light .continue-panel,body.theme-light .continue-item,body.theme-ligh
 @media(prefers-reduced-motion:no-preference){.hero-avatar.form-kaioken .avatar-aura,.hero-avatar.form-ssj2 .avatar-aura,.hero-avatar.form-blue2 .avatar-aura,.hero-avatar.form-ultra .avatar-aura{animation:avatarAuraPulse 2.8s ease-in-out infinite alternate}.hero-avatar.form-ssj2:before,.hero-avatar.form-blue2:before{animation:avatarEnergy 5s linear infinite}}
 @keyframes avatarAuraPulse{from{transform:scale(1.08);opacity:.55}to{transform:scale(1.2);opacity:.95}}
 @keyframes avatarEnergy{to{transform:rotate(360deg)}}
-.creator-avatar .avatar-head{fill:url(#skinGradientCreator)}</style></head>
+.creator-avatar .avatar-head{fill:url(#skinGradientCreator)}
+/* V43 · rich AniList detail panel + premium profile warrior */
+.detail-banner{height:122px;margin:-3px -3px 12px;border-radius:15px 15px 5px 5px;background-size:cover;background-position:center 35%;border:1px solid #3c5274}
+.detail-section{margin:17px 0;padding:13px;border:1px solid #304762;border-radius:15px;background:linear-gradient(145deg,#17263a,#0d1523);box-shadow:0 7px 20px #0002}
+.detail-section h3{margin:0 0 9px;color:#f3d58b;font-size:14px;letter-spacing:.2px}
+.detail-section-note{margin:0 0 10px;color:#9eb2ce;font-size:10px;line-height:1.5}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px}
+.detail-tags span{padding:5px 8px;border:1px solid #3c577a;border-radius:20px;background:#1e3048;color:#c9dcf5;font-size:10px}
+.detail-live{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin:12px 0;border-radius:12px;border:1px solid #327a85;background:linear-gradient(100deg,#12343d,#18283c)}
+.detail-live b{font-size:11px;color:#78e6d9}.detail-live span{font-size:10px;color:#d9f6f1;text-align:right}
+.detail-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.detail-related-wrap{min-width:0}.detail-related-wrap>small{display:block;color:#9cb2d0;font-size:8px;text-transform:uppercase;letter-spacing:.4px;margin:0 0 4px}
+.detail-mini-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;overflow:hidden;border:1px solid #344d6a;border-radius:10px;background:#0c1625;color:#edf4ff;text-align:left;cursor:pointer}
+.detail-mini-card img{width:100%;height:100px;object-fit:cover;background:#17263a}
+.detail-mini-card span{font-size:10px;font-weight:700;line-height:1.25;padding:7px 7px 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.detail-mini-card small{padding:0 7px 7px;color:#ffd166;font-size:9px}
+.detail-people{display:flex;gap:9px;overflow-x:auto;padding:2px 0 7px;scroll-snap-type:x mandatory}
+.detail-person{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;text-align:center;scroll-snap-align:start}
+.detail-person img{width:60px;height:60px;object-fit:cover;border-radius:50%;border:2px solid #465f81;background:#17263a;box-shadow:0 4px 12px #0004}
+.detail-person b{font-size:9px;line-height:1.25;margin-top:6px;color:#e5efff}
+.detail-person small{font-size:8px;color:#9bb2d0;margin-top:3px;line-height:1.25}
+.anime-detail-hero{position:relative;z-index:1}
+.anime-detail-title{letter-spacing:-.3px;text-shadow:0 3px 14px #0007}
+.anime-detail-description{white-space:pre-line;line-height:1.7}
+#profileAvatar{isolation:isolate;position:relative;background:radial-gradient(ellipse at 50% 40%,#293f62 0%,#14243c 43%,#0a111d 72%);border:1px solid #607da7!important;border-radius:34% 34% 27% 27%!important;box-shadow:inset 0 0 0 2px #c3dcff13,inset 0 -18px 30px #0006,0 0 26px color-mix(in srgb,var(--aura,#4caaff) 24%,transparent),0 10px 24px #0007!important;overflow:visible!important}
+#profileAvatar:after{content:"";position:absolute;inset:5% 7% 3%;z-index:0;border:1px solid #b8d7ff26;border-radius:50%;transform:rotate(-14deg);box-shadow:0 0 28px #72baff15}
+#profileAvatar .avatar-svg{position:relative;z-index:2;width:100%;height:100%;filter:drop-shadow(0 5px 4px #0008) drop-shadow(0 0 2px var(--aura,#55baff))}
+#profileAvatar .avatar-aura{z-index:1!important;inset:-9%!important;border-radius:50%!important;filter:blur(13px)!important;opacity:.5!important;background:radial-gradient(ellipse,var(--aura,#40aaff) 0%,transparent 68%)!important}
+#profileAvatar .profile-transform-badge{z-index:5;right:-5px!important;bottom:2px!important;min-width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffe6a4;border-radius:50%;background:linear-gradient(145deg,#2c3851,#111a2b);box-shadow:0 0 0 3px #101a2b,0 0 16px var(--aura,#55baff);font-size:18px}
+.profile-preview-center{position:relative}
+.profile-preview-center:before{content:"";position:absolute;top:15px;left:50%;width:185px;height:185px;transform:translateX(-50%);border-radius:50%;background:conic-gradient(from 25deg,transparent,#58baff35,transparent,#f8d8792b,transparent);filter:blur(1px);pointer-events:none}
+.hero-avatar.form-kaioken{--aura:#ff394d}.hero-avatar.form-ssj{--aura:#ffda35}.hero-avatar.form-ssj2,.hero-avatar.form-ssj3{--aura:#ffd23d}.hero-avatar.form-god{--aura:#ff5b9e}.hero-avatar.form-blue{--aura:#31b9ff}.hero-avatar.form-blue2{--aura:#168dff}.hero-avatar.form-ultra,.hero-avatar.form-max{--aura:#b6edff}
+.hero-avatar.form-kaioken:before,.hero-avatar.form-ssj2:before,.hero-avatar.form-blue2:before,.hero-avatar.form-ultra:before{content:"";position:absolute;inset:-13%;z-index:0;background:repeating-conic-gradient(from 12deg,transparent 0 16deg,var(--aura) 17deg 19deg,transparent 20deg 35deg);opacity:.28;filter:blur(4px);clip-path:polygon(50% 0,58% 27%,82% 9%,72% 38%,100% 50%,72% 62%,86% 93%,57% 75%,45% 100%,38% 72%,8% 87%,25% 57%,0 43%,30% 34%,17% 8%,43% 25%)}
+.hero-avatar.form-ssj .avatar-hair,.hero-avatar.form-ssj2 .avatar-hair{filter:drop-shadow(0 0 4px #ffe46b)}
+.hero-avatar.form-ssj3 .avatar-hair{filter:drop-shadow(0 0 7px #ffcf39) drop-shadow(0 0 12px #fff3a1)}
+.hero-avatar.form-god .avatar-hair{filter:drop-shadow(0 0 5px #ff7ca9)}
+.hero-avatar.form-blue .avatar-hair,.hero-avatar.form-blue2 .avatar-hair{filter:drop-shadow(0 0 5px #35baff) drop-shadow(0 0 12px #187dff)}
+.hero-avatar.form-ultra .avatar-hair,.hero-avatar.form-max .avatar-hair{filter:drop-shadow(0 0 7px #e6ffff) drop-shadow(0 0 14px #79cfff)}
+.hero-avatar.form-max .avatar-aura{background:radial-gradient(ellipse,#fff 0%,#f9f5ff 15%,#b4e8ff 33%,#9778ff 52%,#ed75dc 66%,transparent 80%)!important}
+@media(max-width:420px){.detail-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-mini-card img{height:112px}.detail-section{padding:10px}.detail-live{align-items:flex-start;flex-direction:column}.detail-live span{text-align:left}}
+body.theme-light .detail-section{background:#f4f8ff;border-color:#c5d5e9}body.theme-light .detail-section h3{color:#8c5a00}body.theme-light .detail-mini-card{background:#fff;color:#17243a;border-color:#c5d5e9}body.theme-light .detail-person b{color:#17243a}
+
+/* V43 transformation stages: clear, progressively more cinematic rank signatures */
+.hero-avatar.form-kaioken .avatar-hair{filter:drop-shadow(0 0 5px #ff394d)}
+.hero-avatar.form-ssj .avatar-hair{transform:scale(1.13) translateY(-5px);filter:drop-shadow(0 0 7px #ffe66b)}
+.hero-avatar.form-ssj2 .avatar-hair{transform:scale(1.18) translateY(-7px);filter:drop-shadow(0 0 9px #fff0a1)}
+.hero-avatar.form-ssj3 .avatar-hair{transform:scale(1.26) translateY(-10px);filter:drop-shadow(0 0 9px #ffcf39) drop-shadow(0 0 16px #fff1a3)}
+.hero-avatar.form-god .avatar-hair{transform:scale(1.1) translateY(-4px);filter:drop-shadow(0 0 7px #ff72ac)}
+.hero-avatar.form-blue .avatar-hair{transform:scale(1.13) translateY(-5px);filter:drop-shadow(0 0 7px #36c5ff)}
+.hero-avatar.form-blue2 .avatar-hair{transform:scale(1.2) translateY(-8px);filter:drop-shadow(0 0 9px #36c5ff) drop-shadow(0 0 16px #176dff)}
+.hero-avatar.form-ultra .avatar-hair{transform:scale(1.15) translateY(-6px);filter:drop-shadow(0 0 10px #e9ffff) drop-shadow(0 0 18px #76d5ff)}
+.hero-avatar.form-max .avatar-hair{transform:scale(1.27) translateY(-11px);filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 22px #b58bff)}
+.character-fav-toggle{margin-top:5px;padding:4px 6px;border:1px solid #536e94;border-radius:20px;background:#1a2c43;color:#d9e8ff;font-size:8px;font-weight:800;white-space:nowrap}
+.favorite-character-card{flex:0 0 92px;border:1px solid #3b5675;border-radius:13px;background:#142236;padding:9px 5px;cursor:pointer}
+.favorite-character-card .fav-remove{margin-top:6px;color:#ff9eae;font-size:8px}
+
+.detail-tags button,.detail-tags a{padding:6px 9px;border:1px solid #3c577a;border-radius:20px;background:#1e3048;color:#c9dcf5;font-size:10px;text-decoration:none;cursor:pointer}
+.detail-tags button:active,.detail-tags a:active{transform:scale(.97);background:#304b6d}
+body.theme-light .detail-tags button,body.theme-light .detail-tags a{background:#e8f0fc;color:#25466d;border-color:#b8cce6}
+</style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
 <img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-original.mp3" preload="auto"></audio>
 <main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
@@ -497,6 +556,9 @@ body.theme-light .continue-panel,body.theme-light .continue-item,body.theme-ligh
 <section class="discover-view" id="discoverView" aria-label="Esplora anime">
 <div class="discover-top"><div><div class="discover-kicker">ANIME DIARY · DISCOVERY</div><h1 class="discover-title">Esplora il tuo prossimo anime</h1><div class="discover-sub">Nuove storie, nuovi mondi da scoprire.</div></div><button class="sound-toggle" type="button" aria-label="Torna alla Home" id="discoverBack">✕</button></div>
 <section class="discover-section"><div class="discover-section-head"><h2>🔥 In tendenza</h2><small>Anime popolari adesso</small></div><div id="trendingAnime" class="trend-row"><div class="discover-loading">Carico gli anime in tendenza…</div></div></section>
+<section class="discover-section" id="forYouSection"><div class="discover-section-head"><h2>✨ Consigliati per te</h2><small>In base agli anime completati nel tuo diario</small></div><div id="forYouAnime" class="trend-row"><div class="discover-loading">Preparo i consigli…</div></div></section>
+<section class="discover-section"><div class="discover-section-head"><h2>🗓️ Anime della stagione</h2><small>Uscite della stagione corrente su AniList</small></div><div id="seasonAnime" class="trend-row"><div class="discover-loading">Carico la stagione…</div></div></section>
+<section class="discover-section" id="favoriteCharactersSection" style="display:none"><div class="discover-section-head"><h2>💖 I tuoi personaggi</h2><small>Personaggi salvati dalle schede anime</small></div><div id="favoriteCharacters" class="trend-row"></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>✦ Categorie</h2><small>Scegli il genere che ami</small></div><div id="genreGrid" class="genre-grid"></div><div id="genreResults" class="genre-results"><div class="discover-section-head"><h2 id="genreHeading">Anime</h2><small id="genreCount"></small></div><div id="genreAnimeGrid" class="genre-results-grid"></div><button id="genreMore" class="discover-more" type="button" style="display:none">Carica altri anime ↓</button></div></section>
 </section><div id="animeDetailBackdrop" class="anime-detail-backdrop" style="display:none" role="dialog" aria-modal="true"><article class="anime-detail" id="animeDetail"></article></div>
 <div class="overlay" id="overlay"><section class="sheet"><h2 id="formTitle">Nuovo titolo</h2><form id="form"><input type="hidden" id="selectedCover" value="">
@@ -709,14 +771,14 @@ el('categorySelect').value=category;el('categorySelect').addEventListener('chang
 // V28: full discovery page powered by AniList public GraphQL.
 const discoverGenres=['Azione','Avventura','Commedia','Drammatico','Fantasy','Horror','Romance','Fantascienza','Sport','Mistero','Psicologico','Slice of Life','Soprannaturale','Thriller','Musica','Mecha','Maghette','Parodia','Superpoteri','Militare','Storico','Scolastico','Demoni','Spazio','Poliziesco','Vampiri','Arti marziali','Cucina','Bambini','Ecchi'];
 const genreApiNames={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Sci-Fi','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};
-let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverBusy=false;
+let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,discoverBusy=false;
 const gqlEndpoint='https://graphql.anilist.co';
 async function anilistQuery(query,variables={}){
  const res=await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
  if(!res.ok)throw new Error('Servizio anime momentaneamente non disponibile ('+res.status+')');
  const data=await res.json();if(data.errors)throw new Error(data.errors[0]?.message||'Errore AniList');return data.data;
 }
-const discoveryFields=`id title{english romaji native} description(asHtml:false) genres episodes format status seasonYear startDate{year} duration source averageScore popularity coverImage{extraLarge large medium} trailer{site id} studios(isMain:true){nodes{name}}`;
+const discoveryFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks(type:STREAMING){site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}}`;
 function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.native||'Titolo non disponibile'}
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
 function safeDescription(d){return String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?i>/gi,'').replace(/<\/?b>/gi,'').replace(/<\/?em>/gi,'').replace(/<\/?strong>/gi,'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim()}
@@ -804,6 +866,42 @@ async function loadTrending(){
  try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);const arr=data.Page.media||[];box.innerHTML=arr.length?arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
  catch(e){box.innerHTML=`<div class="discover-error">${escape(e.message)}<br><button class="discover-more" type="button" id="retryTrending">Riprova</button></div>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}
 }
+const CHARACTER_FAV_KEY='anime-diary-character-favorites-v1';
+function readCharacterFavorites(){try{const v=JSON.parse(localStorage.getItem(CHARACTER_FAV_KEY)||'[]');return Array.isArray(v)?v:[];}catch{return[];}}
+function writeCharacterFavorites(v){try{localStorage.setItem(CHARACTER_FAV_KEY,JSON.stringify(v));}catch{}}
+function drawCharacterFavorites(){
+ const list=readCharacterFavorites(),section=el('favoriteCharactersSection'),box=el('favoriteCharacters');
+ if(!section||!box)return;section.style.display=list.length?'block':'none';
+ box.innerHTML=list.map(c=>`<button class="detail-person favorite-character-card" type="button" data-anime-detail="${c.animeId||''}" data-character-open="${c.id}">${c.image?`<img src="${escape(c.image)}" alt="" loading="lazy">`:''}<b>${escape(c.name)}</b><small>${escape(c.anime||'Anime')}</small><span class="fav-remove" data-character-remove="${c.id}">Rimuovi ×</span></button>`).join('');
+}
+async function loadForYou(){
+ const box=el('forYouAnime');if(!box)return;
+ const completed=items.filter(x=>x.category==='Anime'&&Number(x.total)>0&&Number(x.seen)>=Number(x.total));
+ if(!completed.length){box.innerHTML='<div class="discover-empty">Completa un anime nel diario: i consigli si adatteranno ai tuoi gusti.</div>';return;}
+ box.innerHTML='<div class="discover-loading">Cerco anime simili ai tuoi completati…</div>';
+ try{
+  const source=completed[0],search=await anilistQuery(`query($q:String){Page(page:1,perPage:5){media(search:$q,type:ANIME,sort:SEARCH_MATCH){id title{english romaji native}coverImage{medium}}}}`,{q:source.name});
+  const found=search.Page.media||[];if(!found.length)throw new Error('Titolo non trovato');
+  const media=found[0],data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native}coverImage{extraLarge large medium}averageScore}}}}}`,{id:media.id});
+  const rec=(data.Media.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,12);
+  box.innerHTML=rec.length?rec.map(animeCard).join(''):`<div class="discover-empty">AniList non ha ancora suggerimenti per ${escape(source.name)}.</div>`;
+ }catch(e){box.innerHTML='<div class="discover-error">Consigli non disponibili al momento. Riprova quando AniList è raggiungibile.</div>';}
+}
+async function loadCurrentSeason(){
+ const box=el('seasonAnime');if(!box)return;
+ const now=new Date(),month=now.getMonth()+1,season=month<=3?'WINTER':month<=6?'SPRING':month<=9?'SUMMER':'FALL',year=now.getFullYear();
+ box.innerHTML='<div class="discover-loading">Carico gli anime della stagione…</div>';
+ try{const data=await anilistQuery(`query($season:MediaSeason,$year:Int){Page(page:1,perPage:20){media(type:ANIME,season:$season,seasonYear:$year,sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{season,year});const list=data.Page.media||[];box.innerHTML=list.length?list.map(animeCard).join(''):'<div class="discover-empty">Nessun anime catalogato per questa stagione.</div>';}
+ catch(e){box.innerHTML='<div class="discover-error">La stagione AniList non è disponibile. Riprova più tardi.</div>';}
+}
+async function loadTagAnime(tag,append=false){
+ if(discoverBusy)return;discoverBusy=true;discoverTag=tag;discoverGenre='';if(!append)discoverPage=1;
+ const result=el('genreResults'),grid=el('genreAnimeGrid'),more=el('genreMore');result.classList.add('active');el('genreHeading').textContent='Tema · '+tag;el('genreCount').textContent='Anime associati al tag';if(!append)grid.innerHTML='<div class="discover-loading">Cerco anime per tema…</div>';
+ more.style.display='block';more.disabled=true;more.textContent='Caricamento…';
+ try{const data=await anilistQuery(`query($page:Int,$tag:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,tag_in:[$tag],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,tag});const page=data.Page,list=page.media||[];if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',list.map(animeCard).join(''));el('genreCount').textContent=list.length?'Risultati per tema':'Nessun anime trovato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
+ catch(e){if(!append)grid.innerHTML='<div class="discover-error">Ricerca per tag non disponibile. Riprova.</div>';more.textContent='Riprova';more.style.display='block';}
+ finally{discoverBusy=false;more.disabled=false;}
+}
 function renderGenres(){el('genreGrid').innerHTML=discoverGenres.map((g,i)=>`<button class="genre-chip" type="button" data-genre="${escape(g)}">${escape(g)}<span>${['⚔','🧭','☀','🎭','✨','🌑','♡','🚀','🏆','🔍','🧠','🍃','👻','🕯','🎵','🤖','🌙','🎪','💥','🎖','⏳','🏫','👹','🪐','🕵','🧛','🥋','🍜','🌟','🔥'][i%30]}</span></button>`).join('');}
 async function loadGenre(genre,append=false){
  if(discoverBusy)return;discoverBusy=true;discoverGenre=genre;if(!append)discoverPage=1;
@@ -814,14 +912,58 @@ async function loadGenre(genre,append=false){
  catch(e){if(!append)grid.innerHTML=`<div class="discover-error">${escape(e.message)}</div>`;more.textContent='Riprova';more.style.display='block';}
  finally{discoverBusy=false;more.disabled=false;}
 }
-async function showAnimeDetail(id){
- const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Apro la scheda anime…</div>';
- try{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${discoveryFields}siteUrl}}`,{id:Number(id)});const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);const studio=a.studios?.nodes?.[0]?.name||'Non disponibile',statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'},formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};const trailer=a.trailer?.site?.toLowerCase()==='youtube'&&/^[a-zA-Z0-9_-]{6,}$/.test(a.trailer.id||'')?`<section class="anime-trailer"><h3>▶ Trailer ufficiale / disponibile</h3><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.trailer.id)}" title="Trailer ${escape(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>`:'';modal.innerHTML=`<div class="anime-detail-hero">${cover?`<img src="${escape(cover)}" alt="Copertina">`:''}<div><h2 class="anime-detail-title">${escape(title)}</h2><div class="anime-detail-meta">${a.format?escape(formatMap[a.format]||a.format.replaceAll('_',' '))+' · ':''}${a.episodes?escape(a.episodes)+' episodi · ':''}${a.seasonYear||a.startDate?.year||''}${a.averageScore?' · ★ '+a.averageScore+'%':''}<br>Popolarità ${Number(a.popularity||0).toLocaleString('it-IT')}</div></div></div><div class="detail-extra"><div><b>Studio principale</b><span>${escape(studio)}</span></div><div><b>Stato</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata episodio</b><span>${a.duration?escape(a.duration)+' min':'Non indicata'}</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div></div><div class="anime-detail-genres">${(a.genres||[]).map(g=>`<span>${escape(g)}</span>`).join('')}</div>${trailer}<h3 style="font-size:calc(14px * var(--text-scale, 1));margin:12px 0 7px">La trama</h3><div class="anime-detail-description" id="detailItalianPlot">Sto traducendo la trama in italiano…</div><button class="anime-detail-close" type="button" id="closeAnimeDetail">Chiudi scheda</button>`;const plotBox=el('detailItalianPlot');translatePlotToItalian(a.description).then(it=>{if(plotBox&&back.style.display==='flex')plotBox.textContent=it;});el('closeAnimeDetail').onclick=()=>back.style.display='none';}
- catch(e){modal.innerHTML=`<div class="discover-error">${escape(e.message)}</div><button class="anime-detail-close" id="closeAnimeDetail">Chiudi</button>`;el('closeAnimeDetail').onclick=()=>back.style.display='none';}
+function detailTitle(m){return m.title?.english||m.title?.romaji||m.title?.native||'Titolo';}
+function detailCover(m){return m.coverImage?.medium||'';}
+function relationLabel(v){return String(v||'').replaceAll('_',' ').toLowerCase().replace(/^\w/,c=>c.toUpperCase());}
+function renderMediaMini(m,kind='related'){
+ const cover=detailCover(m),title=detailTitle(m);
+ return `<button type="button" class="detail-mini-card" data-anime-detail="${m.id}" aria-label="Apri ${escape(title)}">${cover?`<img src="${escape(cover)}" alt="" loading="lazy">`:''}<span>${escape(title)}</span>${m.averageScore?`<small>★ ${m.averageScore}%</small>`:''}</button>`;
 }
+async function showAnimeDetail(id){
+ const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Carico la scheda completa da AniList…</div>';
+ try{
+  const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${discoveryFields}}}`,{id:Number(id)});
+  const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);
+  const studio=a.studios?.nodes?.map(x=>x.name).filter(Boolean).join(', ')||'Non disponibile';
+  const statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'};
+  const formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};
+  const next=a.nextAiringEpisode;
+  const airing=next?`<div class="detail-live"><b>📡 Prossima uscita</b><span>Episodio ${next.episode} · ${new Date(next.airingAt*1000).toLocaleString('it-IT',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`:'';
+  const trailer=a.trailer?.site?.toLowerCase()==='youtube'&&/^[a-zA-Z0-9_-]{6,}$/.test(a.trailer.id||'')?`<section class="anime-trailer"><h3>▶ Trailer</h3><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.trailer.id)}" title="Trailer ${escape(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>`:'';
+  const tags=(a.tags||[]).filter(t=>t.rank>=40&&!t.isMediaSpoiler&&!t.isGeneralSpoiler).slice(0,14);
+  const relations=(a.relations?.edges||[]).filter(e=>e.node?.id&&e.node.id!==a.id).slice(0,18);
+  const chars=a.characters?.edges||[],staff=a.staff?.edges||[];
+  const recs=(a.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,8);
+  const banner=a.bannerImage?`<div class="detail-banner" style="background-image:linear-gradient(0deg,#101827 0%,#10182722 100%),url('${escape(a.bannerImage)}')"></div>`:'';
+  modal.innerHTML=`${banner}<div class="anime-detail-hero">${cover?`<img src="${escape(cover)}" alt="Copertina">`:''}<div><h2 class="anime-detail-title">${escape(title)}</h2><div class="anime-detail-meta">${a.format?escape(formatMap[a.format]||a.format.replaceAll('_',' '))+' · ':''}${a.episodes?escape(a.episodes)+' episodi · ':''}${a.seasonYear||a.startDate?.year||''}${a.averageScore?' · ★ '+a.averageScore+'%':''}<br>Popolarità ${Number(a.popularity||0).toLocaleString('it-IT')} · Preferiti ${Number(a.favourites||0).toLocaleString('it-IT')}</div></div></div>
+  <div class="detail-extra"><div><b>Studio</b><span>${escape(studio)}</span></div><div><b>Stato</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata</b><span>${a.duration?escape(a.duration)+' min/ep':'Non indicata'}</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div><div><b>Media voti</b><span>${a.meanScore?a.meanScore+'%':'Non disponibile'}</span></div><div><b>Classifiche AniList</b><span>${(a.rankings||[]).slice(0,2).map(r=>'#'+r.rank+' '+escape(r.context||r.type)).join(' · ')||'Non classificato'}</span></div><div><b>Anno e stagione</b><span>${escape([a.seasonYear,a.startDate?.month?['','Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][a.startDate.month]:null].filter(Boolean).join(' · ')||'Non indicati')}</span></div></div>${airing}
+  <div class="anime-detail-genres">${(a.genres||[]).map(g=>`<span>${escape(g)}</span>`).join('')}</div>
+  ${tags.length?`<section class="detail-section"><h3>Temi e tag</h3><div class="detail-tags">${tags.map(t=>`<button type="button" data-tag="${escape(t.name)}">${escape(t.name)}</button>`).join('')}</div></section>`:''}
+  ${trailer}${(a.externalLinks||[]).filter(l=>l.url&&l.site).length?`<section class="detail-section"><h3>▶ Dove guardarlo</h3><div class="detail-tags">${a.externalLinks.filter(l=>l.url&&l.site).slice(0,8).map(l=>`<a href="${escape(l.url)}" target="_blank" rel="noopener noreferrer">${escape(l.site)}</a>`).join('')}</div><small class="detail-section-note">Piattaforme indicate da AniList; disponibilità e catalogo dipendono dal paese.</small></section>`:''}
+  <section class="detail-section"><h3>La trama</h3><div class="anime-detail-description" id="detailItalianPlot">Sto cercando la traduzione italiana…</div></section>
+  ${relations.length?`<section class="detail-section"><h3>🌌 Saga e titoli collegati</h3><p class="detail-section-note">Prequel, sequel, spin-off e altri collegamenti ufficiali presenti su AniList.</p><div class="detail-mini-grid">${relations.map(e=>`<div class="detail-related-wrap"><small>${escape(relationLabel(e.relationType))}</small>${renderMediaMini(e.node)}</div>`).join('')}</div></section>`:''}
+  ${chars.length?`<section class="detail-section"><h3>👥 Personaggi</h3><div class="detail-people">${chars.map(e=>`<div class="detail-person">${e.node.image?.large?`<img src="${escape(e.node.image.large)}" alt="" loading="lazy">`:''}<b>${escape(e.node.name?.full||'Personaggio')}</b><small>${escape(relationLabel(e.role))}</small><button type="button" class="character-fav-toggle" data-character-fav="${e.node.id}" data-character-name="${escape(e.node.name?.full||'Personaggio')}" data-character-image="${escape(e.node.image?.large||'')}" data-character-anime="${escape(title)}" data-character-anime-id="${a.id}">${readCharacterFavorites().some(c=>String(c.id)===String(e.node.id))?'♥ Salvato':'♡ Preferito'}</button></div>`).join('')}</div></section>`:''}
+  ${staff.length?`<section class="detail-section"><h3>🎬 Staff</h3><div class="detail-people">${staff.map(e=>`<div class="detail-person">${e.node.image?.large?`<img src="${escape(e.node.image.large)}" alt="" loading="lazy">`:''}<b>${escape(e.node.name?.full||'Staff')}</b><small>${escape(e.role||'Produzione')}</small></div>`).join('')}</div></section>`:''}
+  ${recs.length?`<section class="detail-section"><h3>✨ Se ti è piaciuto, guarda anche</h3><div class="detail-mini-grid">${recs.map(renderMediaMini).join('')}</div></section>`:''}
+  <button class="anime-detail-close" type="button" id="closeAnimeDetail">Chiudi scheda</button>`;
+  const plotBox=el('detailItalianPlot');translatePlotToItalian(a.description).then(it=>{if(plotBox&&back.style.display==='flex')plotBox.textContent=it;});
+  el('closeAnimeDetail').onclick=()=>back.style.display='none';
+ }catch(e){modal.innerHTML=`<div class="discover-error">Non riesco a caricare tutti i dettagli da AniList. ${escape(e.message||'Riprova tra poco.')}</div><button class="anime-detail-close" id="closeAnimeDetail">Chiudi</button>`;el('closeAnimeDetail').onclick=()=>back.style.display='none';}
+}
+el('animeDetailBackdrop').addEventListener('click',e=>{
+ const b=e.target.closest('[data-character-fav]');if(!b)return;
+ const id=String(b.dataset.characterFav),list=readCharacterFavorites(),exists=list.some(c=>String(c.id)===id);
+ if(exists)writeCharacterFavorites(list.filter(c=>String(c.id)!==id));
+ else writeCharacterFavorites([{id,name:b.dataset.characterName,image:b.dataset.characterImage,anime:b.dataset.characterAnime,animeId:b.dataset.characterAnimeId},...list].slice(0,100));
+ b.textContent=exists?'♡ Preferito':'♥ Salvato';drawCharacterFavorites();
+});
+el('favoriteCharacters').addEventListener('click',e=>{
+ const remove=e.target.closest('[data-character-remove]');if(remove){writeCharacterFavorites(readCharacterFavorites().filter(c=>String(c.id)!==String(remove.dataset.characterRemove)));drawCharacterFavorites();return;}
+ const card=e.target.closest('[data-character-open]');if(card&&card.dataset.animeDetail)showAnimeDetail(card.dataset.animeDetail);
+});
 el('genreGrid').addEventListener('click',e=>{const b=e.target.closest('[data-genre]');if(!b)return;document.querySelectorAll('.genre-chip').forEach(x=>x.classList.toggle('active',x===b));loadGenre(b.dataset.genre);});
-el('genreMore').addEventListener('click',()=>{if(discoverGenre)loadGenre(discoverGenre,true);});
-document.getElementById('discoverView').addEventListener('click',e=>{const card=e.target.closest('[data-anime-detail]');if(card)showAnimeDetail(card.dataset.animeDetail);});
+el('genreMore').addEventListener('click',()=>{if(discoverTag)loadTagAnime(discoverTag,true);else if(discoverGenre)loadGenre(discoverGenre,true);});
+document.getElementById('discoverView').addEventListener('click',e=>{const tag=e.target.closest('[data-tag]');if(tag){el('animeDetailBackdrop').style.display='none';loadTagAnime(tag.dataset.tag);return;}const card=e.target.closest('[data-anime-detail]');if(card)showAnimeDetail(card.dataset.animeDetail);});
 el('discoverBack').addEventListener('click',()=>{el('discoverView').classList.remove('active');el('discoverView').scrollTop=0;document.querySelector('[data-nav="home"]').classList.add('active');document.querySelector('[data-nav="discover"]').classList.remove('active');});
 renderGenres();
 
@@ -850,7 +992,7 @@ el('exportBackup').addEventListener('click',exportCollection);el('importBackup')
 el('backupFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.items;if(!Array.isArray(incoming)||incoming.some(x=>!x||typeof x.name!=='string'))throw new Error('Il file non sembra un backup Anime Diary valido.');if(!confirm('Ripristinare questo backup? La collezione attuale verrà sostituita con quella del file.'))return;items=incoming.map(x=>({...x,id:String(x.id||Date.now()+Math.random()),name:String(x.name).trim(),category:x.category==='Serie Tv'?'Serie Tv':'Anime',total:Math.max(0,Number(x.total)||0),seen:Math.max(0,Number(x.seen)||0),cover:typeof x.cover==='string'?x.cover:'',favorite:!!x.favorite}));save();refreshSettingsStats();alert('Backup ripristinato. La collezione è stata aggiornata.');}catch(err){alert(err.message||'Non riesco a leggere il backup.');}finally{e.target.value='';}});
 el('resetSettings').addEventListener('click',()=>{if(!confirm('Ripristinare le preferenze iniziali? La collezione non verrà cancellata.'))return;appSettings={theme:'hxh',covers:'normal',textSize:'normal',motion:false,scores:true,sort:'recent',category:'Anime',confirmDelete:true,sound:true};persistSettings();applySettings();category='Anime';el('categorySelect').value='Anime';try{localStorage.setItem('anime-diary-refresh-sound','1')}catch{}draw();});
 el('settingsBack').addEventListener('click',()=>{el('settingsView').classList.remove('active');document.querySelector('[data-nav="home"]').click();});
-document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav!=='discover')el('discoverView').classList.remove('active');if(b.dataset.nav!=='settings')el('settingsView').classList.remove('active');document.querySelectorAll('.bottom-nav button').forEach(t=>t.classList.toggle('active',t===b));if(b.dataset.nav==='home'){el('discoverView').classList.remove('active');activeFilter='all';document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.filter==='all'));draw();window.scrollTo({top:0,behavior:'smooth'});}else if(b.dataset.nav==='stats'){alert('Titoli: '+items.length+'\nEpisodi visti: '+items.reduce((s,x)=>s+(Number(x.seen)||0),0)+'\nCompletati: '+items.filter(x=>x.total&&x.seen>=x.total).length);}else if(b.dataset.nav==='discover'){el('discoverView').classList.add('active');if(!discoverLoaded){discoverLoaded=true;loadTrending();}}else if(b.dataset.nav==='settings'){el('settingsView').classList.add('active');refreshSettingsStats();}}));
+document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav!=='discover')el('discoverView').classList.remove('active');if(b.dataset.nav!=='settings')el('settingsView').classList.remove('active');document.querySelectorAll('.bottom-nav button').forEach(t=>t.classList.toggle('active',t===b));if(b.dataset.nav==='home'){el('discoverView').classList.remove('active');activeFilter='all';document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.filter==='all'));draw();window.scrollTo({top:0,behavior:'smooth'});}else if(b.dataset.nav==='stats'){alert('Titoli: '+items.length+'\nEpisodi visti: '+items.reduce((s,x)=>s+(Number(x.seen)||0),0)+'\nCompletati: '+items.filter(x=>x.total&&x.seen>=x.total).length);}else if(b.dataset.nav==='discover'){el('discoverView').classList.add('active');if(!discoverLoaded){discoverLoaded=true;loadTrending();loadForYou();loadCurrentSeason();drawCharacterFavorites();}}else if(b.dataset.nav==='settings'){el('settingsView').classList.add('active');refreshSettingsStats();}}));
 el('search').addEventListener('input',draw);el('add').addEventListener('click',()=>openForm());el('cancel').addEventListener('click',close);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))close()});
 el('list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='group-favorite'){const card=b.closest('[data-season-group]'),key=card&&card.dataset.seasonGroup,g=groupedRecords(items).find(z=>z.key===key);if(!g)return;const turnOff=g.items.some(x=>x.favorite);g.items.forEach(x=>x.favorite=!turnOff);save();return;}const card=b.closest('[data-id]'),id=card&&card.dataset.id,x=items.find(a=>a.id===id);if(!x)return;switch(b.dataset.action){case'favorite':x.favorite=!x.favorite;save();break;case'plus':x.seen++;if(x.total)x.seen=Math.min(x.seen,x.total);save();break;case'minus':x.seen=Math.max(0,x.seen-1);save();break;case'edit':openForm(id);break;}});
 el('form').addEventListener('submit',e=>{e.preventDefault();const name=el('name').value.trim();if(!name)return;let total=Math.max(0,Number(el('totalEp').value)||0),seen=Math.max(0,Number(el('seen').value)||0);if(category==='Anime'&&!editing&&!el('selectedCover').value)total=0;if(total)seen=Math.min(total,seen);if(editing){const x=items.find(a=>a.id===editing);if(x)Object.assign(x,{name,total,seen,cover:el('selectedCover').value||x.cover||''})}else items.unshift({id:Date.now().toString()+Math.random().toString(36).slice(2),name,category,total,seen,cover:el('selectedCover').value||''});save();close();});
