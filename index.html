@@ -26,7 +26,7 @@
 <div class="overlay" id="overlay"><section class="sheet"><h2 id="formTitle">Nuovo titolo</h2><form id="form"><input type="hidden" id="selectedCover" value="">
 <label class="field">Nome anime / serie<input id="name" maxlength="120" required autocomplete="off" placeholder="Scrivi il titolo dell’anime"></label>
 <div class="online-search" id="onlineSearch" style="display:none"><div class="online-search-head"><span>⌕ Ricerca copertine online</span><small id="onlineStatus">Scrivi almeno 2 lettere</small></div><div class="online-results" id="onlineResults"></div><div class="cover-credit">Immagini e dati anime da AniList · Seleziona il risultato corretto</div></div>
-<label class="field">Episodi totali (opzionale)<input id="totalEp" type="number" min="0" max="99999" placeholder="Es. 12"></label>
+<label class="field" id="totalEpField">Episodi totali<input id="totalEp" type="number" min="0" max="99999" placeholder="Compilazione automatica dall'anime"></label>
 <label class="field">Episodi già visti<input id="seen" type="number" min="0" max="99999" value="0"></label>
 <div class="actions"><button type="button" class="cancel" id="cancel">Indietro</button><button type="submit" class="primary">Salva progressi</button></div><button type="button" class="delete" id="delete">Rimuovi dalla collezione</button>
 </form></section></div>
@@ -46,11 +46,11 @@ function draw(){
  el('list').innerHTML=list.map(x=>{const p=x.total?Math.min(100,Math.round(x.seen/x.total*100)):0;return `<article class="card" data-id="${escape(x.id)}"><div class="poster ${x.category==='Serie Tv'?'tv':''}">${x.cover?`<img class="cover-thumb" src="${escape(x.cover)}" alt="Copertina di ${escape(x.name)}" loading="lazy">`:x.category==='Anime'?'✦':'♡'}</div><div><button class="dots" data-action="edit" aria-label="Modifica">•••</button><div class="name">${escape(x.name)}</div><div class="meta">${x.total?x.total+' episodi in totale':'Episodi totali non impostati'}</div><div class="meter"><div class="fill" style="width:${p}%"></div></div><div class="bottom"><span class="ep">${x.total?`${x.seen} / ${x.total} visti`:`${x.seen} episodi visti`}</span>${x.total&&x.seen>=x.total?'<span class="done">COMPLETATO ✓</span>':`<button class="btn" data-action="minus" aria-label="Diminuisci">−</button><button class="btn" data-action="plus" aria-label="Aggiungi episodio">＋</button>`}</div></div></article>`}).join('');
 }
 function close(){el('overlay').classList.remove('open')}
-function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;el('formTitle').textContent=x?'Modifica titolo ✦':`Aggiungi ${category==='Anime'?'un anime':'una serie Tv'} ✧`;el('name').value=x?x.name:'';el('selectedCover').value=x?x.cover||'':'';el('onlineSearch').style.display=category==='Anime'?'block':'none';el('onlineResults').innerHTML='';el('onlineStatus').textContent=x&&x.cover?'Copertina già selezionata':'Scrivi almeno 2 lettere';el('totalEp').value=x&&x.total?x.total:'';el('seen').value=x?x.seen:0;el('delete').style.display=x?'block':'none';el('overlay').classList.add('open');}
+function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;el('formTitle').textContent=x?'Modifica titolo ✦':`Aggiungi ${category==='Anime'?'un anime':'una serie Tv'} ✧`;el('name').value=x?x.name:'';el('selectedCover').value=x?x.cover||'':'';el('onlineSearch').style.display=category==='Anime'?'block':'none';el('onlineResults').innerHTML='';el('onlineStatus').textContent=x&&x.cover?'Copertina già selezionata':'Scrivi almeno 2 lettere';el('totalEp').value=x&&x.total?x.total:'';el('totalEpField').style.display=category==='Anime'?'none':'block';el('seen').value=x?x.seen:0;el('delete').style.display=x?'block':'none';el('overlay').classList.add('open');}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));draw()}));
 el('search').addEventListener('input',draw);el('add').addEventListener('click',()=>openForm());el('cancel').addEventListener('click',close);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))close()});
 el('list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const card=b.closest('[data-id]'),id=card&&card.dataset.id,x=items.find(a=>a.id===id);if(!x)return;switch(b.dataset.action){case'plus':x.seen++;if(x.total)x.seen=Math.min(x.seen,x.total);save();break;case'minus':x.seen=Math.max(0,x.seen-1);save();break;case'edit':openForm(id);break;}});
-el('form').addEventListener('submit',e=>{e.preventDefault();const name=el('name').value.trim();if(!name)return;let total=Math.max(0,Number(el('totalEp').value)||0),seen=Math.max(0,Number(el('seen').value)||0);if(total)seen=Math.min(total,seen);if(editing){const x=items.find(a=>a.id===editing);if(x)Object.assign(x,{name,total,seen,cover:el('selectedCover').value||x.cover||''})}else items.unshift({id:Date.now().toString()+Math.random().toString(36).slice(2),name,category,total,seen,cover:el('selectedCover').value||''});save();close();});
+el('form').addEventListener('submit',e=>{e.preventDefault();const name=el('name').value.trim();if(!name)return;let total=Math.max(0,Number(el('totalEp').value)||0),seen=Math.max(0,Number(el('seen').value)||0);if(category==='Anime'&&!editing&&!el('selectedCover').value)total=0;if(total)seen=Math.min(total,seen);if(editing){const x=items.find(a=>a.id===editing);if(x)Object.assign(x,{name,total,seen,cover:el('selectedCover').value||x.cover||''})}else items.unshift({id:Date.now().toString()+Math.random().toString(36).slice(2),name,category,total,seen,cover:el('selectedCover').value||''});save();close();});
 el('delete').addEventListener('click',()=>{if(editing&&confirm('Vuoi rimuovere questo titolo dalla collezione?')){items=items.filter(x=>x.id!==editing);save();close()}});
 // Online anime title + cover lookup via the public AniList GraphQL API.
 let lookupTimer=null, lookupController=null, lookupSeq=0;
@@ -70,14 +70,14 @@ el('name').addEventListener('input',()=>{
    const json=await response.json();if(seq!==lookupSeq)return;
    const results=json?.data?.Page?.media||[];
    el('onlineResults').innerHTML=results.map(a=>`<button type="button" class="online-result" data-anime-id="${a.id}" data-title="${escape(titleFor(a))}" data-episodes="${a.episodes||0}" data-cover="${escape(a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||'')}" data-url="${escape(a.siteUrl||'')}"><img src="${escape(a.coverImage?.medium||a.coverImage?.large||'')}" alt=""><span><strong>${escape(titleFor(a))}</strong><span>${escape(a.title.romaji||a.title.native||'')} ${a.episodes?'· '+a.episodes+' episodi':''}</span></span><b>Usa</b></button>`).join('');
-   el('onlineStatus').textContent=results.length?`${results.length} risultati`:'Nessun risultato';
+   el('onlineStatus').textContent=results.length?`${results.length} risultati · scegli l'anime per compilare gli episodi`:'Nessun risultato';
   }catch(err){if(err.name==='AbortError')return;el('onlineStatus').textContent='Ricerca non disponibile · puoi inserire il titolo manualmente';}
  },450);
 });
 el('onlineResults').addEventListener('click',e=>{
  const b=e.target.closest('button[data-anime-id]');if(!b)return;
  el('name').value=b.dataset.title||'';el('selectedCover').value=b.dataset.cover||'';
- if(Number(b.dataset.episodes)>0)el('totalEp').value=b.dataset.episodes;
+ if(Number(b.dataset.episodes)>0){el('totalEp').value=b.dataset.episodes;el('onlineStatus').textContent=`Copertina selezionata ✓ · ${b.dataset.episodes} episodi trovati`;}else{el('totalEp').value='';el('onlineStatus').textContent='Copertina selezionata ✓ · episodi totali non annunciati nel catalogo';}
  el('onlineResults').innerHTML='';el('onlineStatus').textContent='Copertina selezionata ✓';
 });
 draw();
