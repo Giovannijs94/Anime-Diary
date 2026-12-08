@@ -1,4 +1,4 @@
-const CACHE="anime-diary-luffy-pull-v6";
+const CACHE="anime-diary-luffy-voice-v7";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
 
 self.addEventListener("install", event => {
