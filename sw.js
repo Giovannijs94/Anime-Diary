@@ -1,4 +1,4 @@
-const CACHE="anime-diary-mockup-exact-v9";
+const CACHE="anime-diary-fixed-v10";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png"];
 
 self.addEventListener("install", event => {
