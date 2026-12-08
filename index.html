@@ -252,7 +252,33 @@ body.modal-open .overlay{z-index:10020!important}
  .pull-luffy .release-emblem{top:62vh!important;}
  .pull-luffy .pull-label{top:72vh!important;}
 }
-</style></head>
+</style><style>
+/* V25: Card controls have dedicated, non-overlapping layout zones. */
+.card{grid-template-columns:68px minmax(0,1fr)!important;gap:11px!important;padding:10px!important;align-items:center!important;}
+.poster,.cover-thumb{width:68px!important;height:88px!important;}
+.card-main{min-width:0;display:flex;flex-direction:column;gap:0;}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;min-width:0;}
+.card-head .name{flex:1;min-width:0;padding:2px 0 0!important;overflow-wrap:anywhere;line-height:1.28;font-size:14px;}
+.card-actions{display:flex;align-items:center;gap:3px;flex:0 0 auto;}
+.card .heart,.card .dots{position:static!important;display:grid;place-items:center;width:30px;height:30px;padding:0!important;margin:0!important;border-radius:10px;background:#1a2231;border:1px solid #39465b;line-height:1;box-shadow:none;font-size:18px;}
+.card .heart{color:#c7d2e3;}
+.card .heart.fav{color:#ff536b;background:#321923;border-color:#a63c54;text-shadow:0 0 10px #ff536b55;}
+.card .dots{font-size:16px;color:#aabbd2;letter-spacing:1px;}
+.card .meta{display:block!important;font-size:10px;margin-top:3px;color:#8293ac;}
+.card .meter{height:7px!important;margin:9px 0 8px!important;border-radius:20px!important;background:#273448!important;}
+.card .fill{border-radius:20px!important;background:linear-gradient(90deg,#ef3e57,#ff8b43,#ffd166)!important;}
+.card .bottom{display:flex!important;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;min-width:0;}
+.card .ep{flex:1 1 90px!important;min-width:0;text-align:left!important;font-size:10px!important;font-weight:750;color:#dce7f7!important;line-height:1.35;}
+.episode-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+.card .btn{width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important;font-size:19px!important;font-weight:900!important;display:grid;place-items:center;border:1px solid #52647e!important;transition:transform .12s,filter .12s;}
+.card .btn.minus{background:linear-gradient(145deg,#222f43,#172131)!important;color:#dce8f8!important;}
+.card .btn.plus{background:linear-gradient(145deg,#e83d56,#b92342)!important;color:#fff!important;border-color:#ff6577!important;box-shadow:0 3px 12px #e83d5635!important;}
+.card .btn:active{transform:scale(.92);filter:brightness(1.15);}
+.card .done{white-space:nowrap;font-size:9px;padding:5px 7px;border-radius:8px;background:#332a20;color:#ffd166;}
+@media(max-width:360px){.card{grid-template-columns:57px minmax(0,1fr)!important;gap:8px!important;padding:8px!important}.poster,.cover-thumb{width:57px!important;height:78px!important}.card .heart,.card .dots{width:27px;height:27px}.card .btn{width:31px!important;height:31px!important;min-width:31px!important}.card .ep{font-size:9px!important}}
+</style>
+
+</head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
 <img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-original.mp3" preload="auto"></audio>
 <main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
@@ -281,7 +307,7 @@ function draw(){
  const q=el('search').value.trim().toLowerCase(),list=items.filter(x=>x.category===category&&x.name.toLowerCase().includes(q)&&(activeFilter==='all'||(activeFilter==='progress'&&(!x.total||x.seen<x.total))||(activeFilter==='completed'&&x.total&&x.seen>=x.total)||(activeFilter==='favorites'&&x.favorite))); 
  el('count').textContent=list.length+(list.length===1?' titolo':' titoli');
  if(!list.length){el('list').innerHTML=`<div class="empty"><b>${q?'Nessun titolo trovato':'La tua saga comincia qui!'}</b>${q?'Cerca con un altro nome.':'Aggiungi il primo titolo e inizia la tua scalata.'}</div>`;return}
- el('list').innerHTML=list.map(x=>{const p=x.total?Math.min(100,Math.round(x.seen/x.total*100)):0;return `<article class="card" data-id="${escape(x.id)}"><div class="poster ${x.category==='Serie Tv'?'tv':''}">${x.cover?`<img class="cover-thumb" src="${escape(x.cover)}" alt="Copertina di ${escape(x.name)}" loading="lazy">`:x.category==='Anime'?'✦':'♡'}</div><div><button class="dots" data-action="edit" aria-label="Modifica">•••</button><button class="heart ${x.favorite?'fav':''}" data-action="favorite" aria-label="Preferito">${x.favorite?'♥':'♡'}</button><div class="name">${escape(x.name)}</div><div class="meta">${x.total?x.total+' episodi in totale':'Episodi totali non impostati'}</div><div class="meter"><div class="fill" style="width:${p}%"></div></div><div class="bottom"><span class="ep">${x.total?`${x.seen} / ${x.total} visti`:`${x.seen} episodi visti`}</span>${x.total&&x.seen>=x.total?'<span class="done">COMPLETATO ✓</span>':`<button class="btn" data-action="minus" aria-label="Diminuisci">−</button><button class="btn" data-action="plus" aria-label="Aggiungi episodio">＋</button>`}</div></div></article>`}).join('');
+ el('list').innerHTML=list.map(x=>{const p=x.total?Math.min(100,Math.round(x.seen/x.total*100)):0,completed=!!(x.total&&x.seen>=x.total);return `<article class="card" data-id="${escape(x.id)}"><div class="poster ${x.category==='Serie Tv'?'tv':''}">${x.cover?`<img class="cover-thumb" src="${escape(x.cover)}" alt="Copertina di ${escape(x.name)}" loading="lazy">`:x.category==='Anime'?'✦':'♡'}</div><div class="card-main"><div class="card-head"><div class="name" title="${escape(x.name)}">${escape(x.name)}</div><div class="card-actions"><button class="heart ${x.favorite?'fav':''}" data-action="favorite" aria-label="${x.favorite?'Rimuovi dai':'Aggiungi ai'} preferiti">${x.favorite?'♥':'♡'}</button><button class="dots" data-action="edit" aria-label="Modifica titolo">•••</button></div></div><div class="meta">${x.total?x.total+' episodi totali':'Episodi totali non impostati'}</div><div class="meter" aria-label="Progressi ${p}%"><div class="fill" style="width:${p}%"></div></div><div class="bottom"><span class="ep">${x.total?`${x.seen} / ${x.total} episodi`:`${x.seen} episodi visti`}</span>${completed?'<span class="done">COMPLETATO ✓</span>':`<div class="episode-controls"><button class="btn minus" data-action="minus" aria-label="Diminuisci episodi">−</button><button class="btn plus" data-action="plus" aria-label="Aggiungi episodio">＋</button></div>`}</div></div></article>`}).join('');
 }
 function close(){el('overlay').classList.remove('open');document.body.classList.remove('modal-open')}
 function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;el('formTitle').textContent=x?'Modifica titolo ✦':`Aggiungi ${category==='Anime'?'un anime':'una serie Tv'} ✧`;el('name').value=x?x.name:'';el('selectedCover').value=x?x.cover||'':'';el('onlineSearch').style.display=category==='Anime'?'block':'none';el('onlineResults').innerHTML='';el('onlineStatus').textContent=x&&x.cover?'Copertina già selezionata':'Scrivi almeno 2 lettere';el('totalEp').value=x&&x.total?x.total:'';el('totalEpField').style.display=category==='Anime'?'none':'block';el('seen').value=x?x.seen:0;el('delete').style.display=x?'block':'none';el('overlay').classList.add('open');document.body.classList.add('modal-open');}
@@ -295,7 +321,7 @@ el('delete').addEventListener('click',()=>{if(editing&&confirm('Vuoi rimuovere q
 // Online anime title + cover lookup via the public AniList GraphQL API.
 let lookupTimer=null, lookupController=null, lookupSeq=0;
 const animeQuery=`query ($search: String) { Page(perPage: 6) { media(search: $search, type: ANIME, sort: SEARCH_MATCH) { id title { userPreferred english romaji native } episodes coverImage { extraLarge large medium } siteUrl } } }`;
-function titleFor(a){return a.title.userPreferred||a.title.english||a.title.romaji||a.title.native||'Anime';}
+function titleFor(a){return a.title.english||a.title.romaji||a.title.userPreferred||a.title.native||'Anime';}
 el('name').addEventListener('input',()=>{
  if(category!=='Anime'||!el('overlay').classList.contains('open'))return;
  const term=el('name').value.trim();clearTimeout(lookupTimer);if(lookupController)lookupController.abort();

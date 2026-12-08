@@ -5,3 +5,5 @@ Questa versione mantiene la chiave localStorage originale per non cancellare la 
 Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il pull; pugno/manica rossa e fumo; audio giapponese Gomu Gomu no al rilascio, con ricarica ritardata fino alla fine della voce.
 
 Versione 24: nuovo logo Hunter × Hunter (Gon) per icona PWA, icona Home iPhone e simbolo in testata. Cache aggiornata.
+
+Versione V25: titoli ricerca AniList preferisce inglese/romaji al titolo nativo; schede episodi e comandi preferito/modifica riorganizzati per evitare sovrapposizioni; cache aggiornata.
