@@ -1,4 +1,4 @@
-const CACHE="anime-diary-hxh-settings-repaired-v32";
+const CACHE="anime-diary-hxh-luffy-arm-comfort-v33";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {
