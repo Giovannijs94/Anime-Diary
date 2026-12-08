@@ -342,6 +342,17 @@ html,body{overscroll-behavior-y:contain}
 .pull-luffy.ready .pull-label{opacity:1!important}
 @media(max-height:700px){.pull-luffy .rubber-arm-art{height:45vh!important;top:1vh!important}.pull-luffy .pull-label{top:47vh!important}}
 
+
+/* Close detail modal instantly: always visible at top-right, styled like the app */
+.anime-detail-x{
+ position:fixed;top:calc(env(safe-area-inset-top,0px) + 13px);right:14px;z-index:42;
+ width:37px;height:37px;display:flex;align-items:center;justify-content:center;
+ border:1px solid #435673;border-radius:50%;background:#172235;color:#d9e5f7;
+ box-shadow:0 4px 16px #0006;font:400 25px/1 system-ui,-apple-system,sans-serif;
+ cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0;
+}
+.anime-detail-x:active{transform:scale(.94);background:#243751}
+body.theme-light .anime-detail-x{background:#edf3fc;color:#243b5a;border-color:#b9cce5;box-shadow:0 4px 14px #34506a26}
 </style><style>
 /* V25: Card controls have dedicated, non-overlapping layout zones. */
 .card{grid-template-columns:68px minmax(0,1fr)!important;gap:11px!important;padding:10px!important;align-items:center!important;}
@@ -560,7 +571,7 @@ body.theme-light .detail-tags button,body.theme-light .detail-tags a{background:
 <section class="discover-section"><div class="discover-section-head"><h2>🗓️ Anime della stagione</h2><small>Uscite della stagione corrente su AniList</small></div><div id="seasonAnime" class="trend-row"><div class="discover-loading">Carico la stagione…</div></div></section>
 <section class="discover-section" id="favoriteCharactersSection" style="display:none"><div class="discover-section-head"><h2>💖 I tuoi personaggi</h2><small>Personaggi salvati dalle schede anime</small></div><div id="favoriteCharacters" class="trend-row"></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>✦ Categorie</h2><small>Scegli il genere che ami</small></div><div id="genreGrid" class="genre-grid"></div><div id="genreResults" class="genre-results"><div class="discover-section-head"><h2 id="genreHeading">Anime</h2><small id="genreCount"></small></div><div id="genreAnimeGrid" class="genre-results-grid"></div><button id="genreMore" class="discover-more" type="button" style="display:none">Carica altri anime ↓</button></div></section>
-</section><div id="animeDetailBackdrop" class="anime-detail-backdrop" style="display:none" role="dialog" aria-modal="true"><article class="anime-detail" id="animeDetail"></article></div>
+</section><div id="animeDetailBackdrop" class="anime-detail-backdrop" style="display:none" role="dialog" aria-modal="true" aria-label="Scheda anime"><button type="button" class="anime-detail-x" id="animeDetailX" aria-label="Chiudi scheda anime" title="Chiudi scheda">×</button><article class="anime-detail" id="animeDetail"></article></div>
 <div class="overlay" id="overlay"><section class="sheet"><h2 id="formTitle">Nuovo titolo</h2><form id="form"><input type="hidden" id="selectedCover" value="">
 <label class="field">Nome anime / serie<input id="name" maxlength="120" required autocomplete="off" placeholder="Scrivi il titolo dell’anime"></label>
 <div class="online-search" id="onlineSearch" style="display:none"><div class="online-search-head"><span>⌕ Ricerca copertine online</span><small id="onlineStatus">Scrivi almeno 2 lettere</small></div><div class="online-results" id="onlineResults"></div><div class="cover-credit">Immagini e dati anime da AniList · Seleziona il risultato corretto</div></div>
@@ -923,6 +934,10 @@ function renderMediaMini(m,kind='related'){
  const cover=detailCover(m),title=detailTitle(m);
  return `<button type="button" class="detail-mini-card" data-anime-detail="${m.id}" aria-label="Apri ${escape(title)}">${cover?`<img src="${escape(cover)}" alt="" loading="lazy">`:''}<span>${escape(title)}</span>${m.averageScore?`<small>★ ${m.averageScore}%</small>`:''}</button>`;
 }
+const animeDetailBackdrop=el('animeDetailBackdrop');
+el('animeDetailX').addEventListener('click',()=>{animeDetailBackdrop.style.display='none';});
+animeDetailBackdrop.addEventListener('click',e=>{if(e.target===animeDetailBackdrop)animeDetailBackdrop.style.display='none';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&animeDetailBackdrop.style.display!=='none')animeDetailBackdrop.style.display='none';});
 async function showAnimeDetail(id){
  const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Carico la scheda completa da AniList…</div>';
  try{
