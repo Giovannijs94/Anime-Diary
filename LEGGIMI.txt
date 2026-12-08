@@ -6,4 +6,4 @@ Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il
 
 Versione 24: nuovo logo Hunter × Hunter (Gon) per icona PWA, icona Home iPhone e simbolo in testata. Cache aggiornata.
 
-Versione V25: titoli ricerca AniList preferisce inglese/romaji al titolo nativo; schede episodi e comandi preferito/modifica riorganizzati per evitare sovrapposizioni; cache aggiornata.
+Versione V26: titoli ricerca AniList preferisce inglese/romaji al titolo nativo; schede episodi e comandi preferito/modifica riorganizzati per evitare sovrapposizioni; cache aggiornata.
