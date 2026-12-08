@@ -7,3 +7,7 @@ Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il
 Versione 24: nuovo logo Hunter × Hunter (Gon) per icona PWA, icona Home iPhone e simbolo in testata. Cache aggiornata.
 
 Versione V26: titoli ricerca AniList preferisce inglese/romaji al titolo nativo; schede episodi e comandi preferito/modifica riorganizzati per evitare sovrapposizioni; cache aggiornata.
+
+
+VERSIONE V28 - CATEGORIE / DISCOVER
+La scheda Scopri è stata rinominata Categorie e ora mostra anime in tendenza e catalogo per generi, con copertine, trame e scheda dettaglio al tocco. Dati pubblici da AniList GraphQL; serve connessione internet. La collezione locale e la chiave localStorage restano invariate.
