@@ -1,11 +1,8 @@
-OTAKU DIARY — installazione iPhone
+ANIME DIARY — aggiornamento copertine online
 
 1. Estrai tutti i file dello ZIP.
-2. Pubblica la cartella su un hosting statico HTTPS (ad esempio GitHub Pages o Netlify). Il file di ingresso è index.html.
-3. Apri l'URL pubblicato in Safari su iPhone.
-4. Tocca Condividi (quadrato con freccia verso l'alto).
-5. Seleziona "Aggiungi alla schermata Home".
-6. Conferma "Aggiungi". Otaku Diary apparirà come app sulla Home.
+2. Carica e sostituisci i file nella root del repository GitHub Pages.
+3. Apri il sito pubblicato e aggiorna la pagina.
+4. Nell'app: Aggiungi un anime, scrivi almeno 2 lettere e scegli il risultato AniList per aggiungere la copertina catalogata e gli episodi totali.
 
-Perché serve HTTPS: iOS richiede un sito web sicuro per installare una PWA e usare la cache offline.
-Il file HTML aperto direttamente da File può essere provato in Safari, ma non installato come PWA.
+La ricerca richiede una connessione internet. I titoli e i progressi restano salvati nel browser sul dispositivo. I dati e le copertine dei risultati provengono dal catalogo AniList API.
