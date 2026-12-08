@@ -1,4 +1,4 @@
-const CACHE="anime-diary-fixed-v10";
+const CACHE="anime-diary-visible-arm-v11";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png"];
 
 self.addEventListener("install", event => {
