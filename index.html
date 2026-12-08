@@ -438,7 +438,54 @@ body.theme-light .continue-panel,body.theme-light .continue-item,body.theme-ligh
 .character-builder{margin-top:13px;padding:13px;border:1px solid #344d6a;border-radius:14px;background:#111d2d}.character-builder h3{margin:0 0 10px;font-size:13px}.builder-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.builder-grid label{font-size:10px;color:#aabbd2;display:flex;flex-direction:column;gap:5px}.builder-grid select{width:100%;min-width:0}.character-builder .settings-action{width:100%;margin-top:11px}
 .character-onboarding[hidden]{display:none!important}.character-onboarding{position:fixed;inset:0;z-index:20000;background:#050b14ed;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.creator-panel{width:min(100%,480px);max-height:96vh;overflow:auto;padding:20px;border:1px solid #4b7094;border-radius:22px;background:linear-gradient(155deg,#1b2c43,#0c1421);box-shadow:0 20px 70px #000a;color:#f2f7ff}.creator-panel h2{margin:7px 0;font-size:24px}.creator-panel p{font-size:12px;color:#b8c8dd;line-height:1.5}.creator-kicker{font-size:9px;letter-spacing:2px;color:#f27a52;font-weight:900}.creator-avatar-wrap{padding:3px 0}.creator-avatar{width:120px;height:142px}.creator-panel>label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#b9c9dd;margin:10px 0}.creator-panel input,.creator-panel select{width:100%;padding:10px;border:1px solid #405a78;border-radius:10px;background:#0b1524;color:#fff}.creator-grid{margin:10px 0}.creator-cta{width:100%;padding:14px!important;font-size:13px!important;background:linear-gradient(90deg,#d73550,#e67a2e)!important}.creator-foot{display:block;text-align:center;color:#8da2bf;font-size:9px;margin-top:10px}.creator-dismiss{display:block;width:100%;margin-top:9px;padding:10px;border:1px solid #536984;border-radius:10px;background:transparent;color:#c4d2e5;font-size:11px}
 @media(max-width:390px){.hero-avatar{width:130px;height:154px}.profile-preview-center{min-height:205px}.creator-panel{padding:15px}.creator-panel h2{font-size:21px}}
-</style></head>
+
+/* V42 · character art polish: layered anatomy, costume detail and cinematic forms */
+.avatar-svg{overflow:visible;filter:drop-shadow(0 7px 5px #0009)}
+.avatar-head{fill:url(#skinGradient);stroke:#754b3a;stroke-width:1.8}
+.avatar-neck{fill:#d99b72;stroke:#754b3a;stroke-width:1.2}
+.avatar-ear{fill:#e8b58c;stroke:#754b3a;stroke-width:1.5}
+.avatar-hair{fill:var(--hair);stroke:#111521;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.avatar-hair-shine{fill:#fff;opacity:.27;pointer-events:none;stroke:none}
+.avatar-brow{fill:none;stroke:#3a2524;stroke-width:4;stroke-linecap:round}
+.avatar-eyes{fill:none;stroke:#211d28;stroke-width:3.5;stroke-linecap:round}
+.avatar-nose{fill:none;stroke:#a66a58;stroke-width:1.7;stroke-linecap:round}
+.avatar-mouth{stroke-width:2.6}
+.avatar-arm{fill:#e8b58c;stroke:#754b3a;stroke-width:2}
+.avatar-glove{fill:#e8eaf2;stroke:#46536d;stroke-width:2}
+.avatar-torso{stroke:#572c36;stroke-width:2.5}
+.avatar-chest{fill:#f4cba2;stroke:#a64b37;stroke-width:1.6;opacity:.9}
+.avatar-pants{fill:#26395d;stroke:#101b34;stroke-width:2}
+.avatar-belt-emblem{fill:#fff0a5;stroke:#89662d;stroke-width:1.5}
+.avatar-boot-detail{fill:none;stroke:#a9c5e8;stroke-width:2.5;stroke-linecap:round}
+.avatar-cape{stroke-width:2.5;filter:drop-shadow(0 3px 2px #0004)}
+.hero-avatar .avatar-aura{inset:0 1% 0;border-radius:48%;opacity:.38;filter:blur(11px);transform:scale(1.13)}
+.hero-avatar.form-kaioken .avatar-aura{opacity:.9;background:radial-gradient(ellipse,#fff 0%,#ffb1a1 16%,#fa282f 43%,#8d101e 62%,transparent 77%);filter:blur(4px)}
+.hero-avatar.form-ssj .avatar-aura{opacity:.8;background:radial-gradient(ellipse,#fff 0%,#fff5a2 22%,#ffd32d 48%,transparent 76%)}
+.hero-avatar.form-ssj2:before,.hero-avatar.form-blue2:before,.hero-avatar.form-max:before{content:"";position:absolute;inset:7% 15%;z-index:1;opacity:.8;background:repeating-conic-gradient(from 0deg,transparent 0 12deg,var(--aura) 13deg 15deg,transparent 16deg 27deg);filter:blur(3px);clip-path:polygon(50% 0,58% 27%,82% 9%,72% 38%,100% 50%,72% 62%,86% 93%,57% 75%,45% 100%,38% 72%,8% 87%,25% 57%,0 43%,30% 34%,17% 8%,43% 25%)}
+.hero-avatar.form-ssj3 .avatar-hair{stroke:#fff1b7;filter:drop-shadow(0 0 4px #ffcf38)}
+.hero-avatar.form-god .avatar-aura{opacity:.85;background:radial-gradient(ellipse,#fff 0%,#ff9bba 24%,#ed335e 48%,transparent 76%)}
+.hero-avatar.form-blue .avatar-aura,.hero-avatar.form-blue2 .avatar-aura{opacity:.9;background:radial-gradient(ellipse,#fff 0%,#9ceaff 19%,#159aff 48%,#1347dd 63%,transparent 78%)}
+.hero-avatar.form-ultra .avatar-aura,.hero-avatar.form-max .avatar-aura{opacity:.9;background:radial-gradient(ellipse,#fff 0%,#f1ffff 18%,#a7d9ff 43%,#8c72ff 60%,transparent 78%)}
+.hero-avatar.form-ssj2 .avatar-eyes,.hero-avatar.form-ssj3 .avatar-eyes,.hero-avatar.form-blue2 .avatar-eyes{stroke:#111}
+.hero-avatar.form-ultra .avatar-eyes,.hero-avatar.form-max .avatar-eyes{stroke:#7ce9ff;filter:drop-shadow(0 0 3px #8ceaff)}
+.hero-avatar.form-ssj3 .avatar-hair{transform:scale(1.12) translateY(-4px)}
+.hero-avatar.form-god .avatar-hair{filter:drop-shadow(0 0 3px #ff7894)}
+.hero-avatar.form-blue2 .avatar-hair{filter:drop-shadow(0 0 4px #4fcaff)}
+.hero-avatar.form-ultra .avatar-hair,.hero-avatar.form-max .avatar-hair{filter:drop-shadow(0 0 5px #e6ffff)}
+.hero-avatar.clothes-armor .avatar-torso{fill:#d8e1ef;stroke:#344e78}
+.hero-avatar.clothes-armor .avatar-chest{fill:#f2f5fc;stroke:#4a668f}
+.hero-avatar.clothes-armor .avatar-cape{fill:#6b2638}
+.hero-avatar.clothes-street .avatar-torso{fill:#354d77;stroke:#17243d}
+.hero-avatar.clothes-street .avatar-chest{fill:#e5e9f4;stroke:#7387a8}
+.hero-avatar.clothes-cape .avatar-cape{fill:#5b1733;stroke:#d9a8c3}
+.hero-avatar.clothes-ninja .avatar-torso{fill:#202b40;stroke:#0b1425}
+.hero-avatar.clothes-ninja .avatar-cape{fill:#151c30}
+.hero-avatar.body-slim .avatar-arm{transform:scaleX(.86);transform-origin:center}
+.hero-avatar.body-strong .avatar-torso{transform:scale(1.12,1.04);transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.hero-avatar.form-kaioken .avatar-aura,.hero-avatar.form-ssj2 .avatar-aura,.hero-avatar.form-blue2 .avatar-aura,.hero-avatar.form-ultra .avatar-aura{animation:avatarAuraPulse 2.8s ease-in-out infinite alternate}.hero-avatar.form-ssj2:before,.hero-avatar.form-blue2:before{animation:avatarEnergy 5s linear infinite}}
+@keyframes avatarAuraPulse{from{transform:scale(1.08);opacity:.55}to{transform:scale(1.2);opacity:.95}}
+@keyframes avatarEnergy{to{transform:rotate(360deg)}}
+.creator-avatar .avatar-head{fill:url(#skinGradientCreator)}</style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
 <img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-original.mp3" preload="auto"></audio>
 <main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
@@ -466,7 +513,28 @@ body.theme-light .continue-panel,body.theme-light .continue-item,body.theme-ligh
  <section class="settings-section profile-editor">
   <h2>🧬 Il tuo guerriero · Profilo Saiyan</h2>
   <div class="profile-preview profile-preview-center" id="profilePreview">
-    <div class="hero-avatar" id="profileAvatar" aria-label="Il tuo personaggio"><span class="avatar-aura"></span><svg class="avatar-svg" viewBox="0 0 160 190" role="img" aria-label="Personaggio personalizzato"><g class="avatar-body"><path class="avatar-cape" d="M47 88 L20 155 L48 145 L62 175 L98 175 L112 145 L140 155 L113 88Z"/><path class="avatar-torso" d="M48 82 Q80 68 112 82 L124 145 Q80 162 36 145Z"/><path class="avatar-neck" d="M68 68H92V92H68Z"/><ellipse class="avatar-head" cx="80" cy="52" rx="33" ry="38"/><path class="avatar-hair" d="M47 48 Q39 4 75 13 Q94 -1 112 24 L116 52 L100 35 L91 21 L80 42 L67 25 L56 49Z"/><path class="avatar-eyes" d="M58 53l13 3m18 0 13-3"/><path class="avatar-mouth" d="M70 69q10 6 20 0"/><path class="avatar-belt" d="M39 130H121V141H39Z"/><path class="avatar-boots" d="M48 155H75V183H36V171Z M85 155H112L124 171V183H85Z"/></g></svg><span class="profile-transform-badge" id="profileTransformIcon">🌱</span></div>
+    <div class="hero-avatar" id="profileAvatar" aria-label="Il tuo personaggio"><span class="avatar-aura"></span><svg class="avatar-svg" viewBox="0 0 160 190" role="img" aria-label="Personaggio personalizzato"><defs><linearGradient id="skinGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9ad"/><stop offset=".58" stop-color="#e8b58c"/><stop offset="1" stop-color="#bd795c"/></linearGradient></defs><g class="avatar-body">
+<path class="avatar-cape" d="M51 83L25 158L52 146L63 178H98L109 146L135 158L109 83Z"/>
+<path class="avatar-arm avatar-arm-left" d="M48 91Q33 95 30 119L38 143Q47 149 55 138L63 112Z"/>
+<path class="avatar-arm avatar-arm-right" d="M112 91Q127 95 130 119L122 143Q113 149 105 138L97 112Z"/>
+<path class="avatar-glove" d="M34 132Q43 128 55 137L51 151Q40 155 34 145Z M109 137Q121 128 126 132L126 145Q120 155 109 151Z"/>
+<path class="avatar-torso" d="M48 82Q80 67 112 82L124 145Q80 164 36 145Z"/>
+<path class="avatar-chest" d="M55 91L78 101L73 124L48 117Z M105 91L82 101L87 124L112 117Z"/>
+<path class="avatar-neck" d="M68 68H92V94H68Z"/>
+<path class="avatar-head" d="M48 43Q49 15 80 14Q111 15 112 43L108 68Q99 88 80 88Q61 88 52 68Z"/>
+<path class="avatar-ear" d="M49 51Q39 46 43 62Q47 70 53 65Z M111 51Q121 46 117 62Q113 70 107 65Z"/>
+<path class="avatar-hair" d="M47 48Q39 4 75 13Q94 -1 112 24L116 52L100 35L91 21L80 42L67 25L56 49Z"/>
+<path class="avatar-hair-shine" d="M55 35Q60 14 78 17L70 23L61 43Z M88 17Q104 18 108 34L100 28L94 24Z"/>
+<path class="avatar-brow" d="M56 49L72 52 M88 52L104 49"/>
+<path class="avatar-eyes" d="M58 53l13 3m18 0 13-3"/>
+<path class="avatar-nose" d="M79 55L76 64L82 65"/>
+<path class="avatar-mouth" d="M70 69q10 6 20 0"/>
+<path class="avatar-belt" d="M39 130H121V141H39Z"/>
+<path class="avatar-belt-emblem" d="M74 130H86V141H74Z"/>
+<path class="avatar-pants" d="M43 143L80 151L117 143L108 178H85L80 160L74 178H51Z"/>
+<path class="avatar-boots" d="M48 158H75V183H36V171Z M85 158H112L124 171V183H85Z"/>
+<path class="avatar-boot-detail" d="M39 171H72M88 171H120"/>
+</g></svg><span class="profile-transform-badge" id="profileTransformIcon">🌱</span></div>
     <b id="profileDisplayName">Anime Hunter</b>
     <small id="profileRank">Grado · Normale</small>
     <div class="profile-rank-chip" id="profileRankChip">FORMA BASE</div>
@@ -522,7 +590,20 @@ function applyAvatar(node,p,current){
  const auraMap={base:'#9ba9bd',kaioken:'#ff3b32',ssj:'#ffe65a',ssj2:'#fff176',ssj3:'#ffb52e',god:'#ff5d79',blue:'#35bfff',blue2:'#167bff',ultra:'#ccecff',max:'#fff'};
  node.style.setProperty('--aura',auraMap[current.id]||'#9ba9bd');
  const hair=node.querySelector('.avatar-hair');
- if(hair){const shapes={spiky:'M47 48 Q39 4 75 13 Q94 -1 112 24 L116 52 L100 35 L91 21 L80 42 L67 25 L56 49Z',long:'M47 40 Q39 5 75 13 Q94 -1 112 24 L116 54 L111 111 L98 92 L96 37 L80 42 L67 25 L56 49 L55 105 L43 96Z',short:'M48 47 Q42 13 76 17 Q99 4 111 29 L111 48 L96 34 L85 28 L76 42 L64 31 L56 49Z',fringe:'M47 47 Q39 8 75 13 Q94 -1 112 24 L115 48 L98 51 L89 34 L80 57 L68 39 L58 55Z',wild:'M46 51 L34 27 L57 32 L53 6 L76 20 L89 0 L99 25 L121 13 L110 42 L117 61 L98 36 L88 24 L78 48 L66 26 L56 56Z',bald:'M47 48 Q45 15 80 14 Q113 15 113 48Z'};hair.setAttribute('d',shapes[p.hair]||shapes.spiky);}
+ if(hair){const shapes={spiky:'M47 48 Q39 4 75 13 Q94 -1 112 24 L116 52 L100 35 L91 21 L80 42 L67 25 L56 49Z',long:'M47 40 Q39 5 75 13 Q94 -1 112 24 L116 54 L111 111 L98 92 L96 37 L80 42 L67 25 L56 49 L55 105 L43 96Z',short:'M48 47 Q42 13 76 17 Q99 4 111 29 L111 48 L96 34 L85 28 L76 42 L64 31 L56 49Z',fringe:'M47 47 Q39 8 75 13 Q94 -1 112 24 L115 48 L98 51 L89 34 L80 57 L68 39 L58 55Z',wild:'M46 51 L34 27 L57 32 L53 6 L76 20 L89 0 L99 25 L121 13 L110 42 L117 61 L98 36 L88 24 L78 48 L66 26 L56 56Z',bald:'M47 48 Q45 15 80 14 Q113 15 113 48Z'};hair.setAttribute('d',shapes[p.hair]||shapes.spiky);
+ // Le silhouette evolvono con il grado: non cambia soltanto il colore.
+ const formHair={
+  kaioken:'M46 51L34 20L58 34L55 2L78 23L91 0L101 28L126 14L112 44L119 62L98 39L87 25L78 50L65 29L55 58Z',
+  ssj:'M45 51L31 17L57 31L53 0L78 22L94 1L101 28L128 12L113 47L119 64L98 38L88 23L78 49L65 28L55 57Z',
+  ssj2:'M44 51L25 8L55 29L48 -7L78 20L97 -5L103 27L135 5L115 45L122 67L99 39L87 24L78 51L64 29L54 59Z',
+  ssj3:'M42 54L18 2L49 25L40 -16L70 16L84 -20L98 15L119 -9L111 28L141 13L119 48L128 75L102 45L91 27L79 57L64 33L52 64Z',
+  god:'M47 49L38 15L63 30L67 2L83 25L101 9L105 34L124 25L111 52L98 37L87 24L78 48L66 29L56 55Z',
+  blue:'M45 50L30 11L57 30L53 -4L78 20L95 -2L102 28L130 12L114 46L120 64L99 38L88 24L78 50L65 29L55 58Z',
+  blue2:'M43 52L22 6L53 29L47 -10L78 20L98 -8L104 27L137 4L116 45L124 69L100 40L88 25L78 52L64 30L53 61Z',
+  ultra:'M47 50L35 17L59 31L56 1L78 22L94 2L101 29L126 14L113 46L119 63L98 38L87 24L78 49L66 29L56 56Z',
+  max:'M42 52L20 4L52 28L46 -12L78 19L98 -9L104 28L137 4L116 46L125 71L100 40L88 25L78 52L64 30L53 62Z'
+ };
+ if(formHair[current.id])hair.setAttribute('d',formHair[current.id]);}
  const eyes=node.querySelector('.avatar-eyes'),mouth=node.querySelector('.avatar-mouth');
  if(eyes){const eyeShapes={hero:'M58 53l13 3m18 0 13-3',calm:'M58 55h13m18 0h13',stern:'M57 51l14 5m18 0 14-5',smile:'M58 54q7 5 13 0m18 0q7 5 13 0',scar:'M58 53l13 3m18 0 13-3'};eyes.setAttribute('d',eyeShapes[p.face]||eyeShapes.hero);}
  if(mouth){const mouths={hero:'M70 69q10 6 20 0',calm:'M72 70h16',stern:'M70 71h20',smile:'M68 66q12 15 24 0',scar:'M70 69q10 6 20 0'};mouth.setAttribute('d',mouths[p.face]||mouths.hero);}
@@ -555,12 +636,41 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('Il browser non permette il salvataggio. Prova ad aprire il file in Safari.')}draw()}
 // Season-aware grouping: keep each season as its own saved record, group only in the UI.
 function seasonInfo(item){
- let raw=String(item.name||'').trim(),n=null,base=raw;
+ const raw=String(item.name||'').trim();
+ let n=null,base=raw;
  const patterns=[/(?:\s*[-:–—]?\s*)(?:season|stagione|s)\s*(\d+)\s*$/i,/(?:\s*[-:–—]?\s*)(\d+)(?:st|nd|rd|th)?\s+season\s*$/i,/(?:\s*[-:–—]?\s*)第\s*(\d+)\s*期\s*$/i,/(?:\s*[-:–—]?\s*)(\d+)\s*期\s*$/i];
  for(const re of patterns){const m=base.match(re);if(m){n=Number(m[1]);base=base.slice(0,m.index).trim();break;}}
  base=base.replace(/[\s:–—-]+$/,'').trim();
- const key=base.normalize('NFKC').toLocaleLowerCase('en').replace(/[’']/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
- return {base:base||raw,key:key||raw.toLowerCase(),season:n};
+ const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('en')
+  .replace(/[’']/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+ const full=norm(raw),clean=norm(base);
+ // Known franchise families whose AniList titles vary by season, sequel or arc.
+ const franchiseRules=[
+  [/\bdragon ball\b|\bdragonball\b/,'dragon ball'],
+  [/\bdemon slayer\b|\bkimetsu no yaiba\b/,'demon slayer kimetsu no yaiba'],
+  [/\bhells paradise\b|\bjigokuraku\b/,'hells paradise jigokuraku'],
+  [/\bnaruto\b/,'naruto'],
+  [/\bone piece\b/,'one piece'],
+  [/\battack on titan\b|\bshingeki no kyojin\b/,'attack on titan shingeki no kyojin'],
+  [/\bmy hero academia\b|\bboku no hero academia\b/,'my hero academia'],
+  [/\bsword art online\b/,'sword art online'],
+  [/\bjujutsu kaisen\b/,'jujutsu kaisen'],
+  [/\btokyo ghoul\b/,'tokyo ghoul'],
+  [/\bbleach\b/,'bleach'],
+  [/\bfullmetal alchemist\b/,'fullmetal alchemist'],
+  [/\bthe seven deadly sins\b|\bnanatsu no taizai\b/,'seven deadly sins nanatsu no taizai'],
+  [/\bjojo s bizarre adventure\b|\bjojo no kimyou na bouken\b/,'jojo bizarre adventure'],
+  [/\bdetective conan\b|\bcase closed\b/,'detective conan'],
+  [/\bberserk\b/,'berserk'],
+  [/\bmade in abyss\b/,'made in abyss'],
+  [/\bmob psycho 100\b/,'mob psycho 100'],
+  [/\bthe irregular at magic high school\b|\bmahouka koukou no rettousei\b/,'mahouka irregular magic high school']
+ ];
+ let franchise=null;
+ for(const [re,key] of franchiseRules){if(re.test(full)||re.test(clean)){franchise=key;break;}}
+ // Generic season numbering and subtitles: match exact base when no franchise alias applies.
+ const key=franchise||clean||full;
+ return {base:franchise?franchise.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '):(base||raw),key,season:n};
 }
 function groupedRecords(source){
  const buckets=new Map();source.forEach(x=>{const info=seasonInfo(x),k=x.category+'|'+info.key;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push({...x,_season:info.season,_base:info.base,_groupKey:k});});
@@ -568,7 +678,7 @@ function groupedRecords(source){
   const uniqueNames=new Set(g.map(x=>String(x.name).toLowerCase()));
   const isGroup=g.length>1&&(g.some(x=>x._season!==null)||uniqueNames.size>1);
   if(!isGroup)return {group:false,items:g,key:g[0]._groupKey,title:g[0].name};
-  g.sort((a,b)=>(a._season??1)-(b._season??1)||a.name.localeCompare(b.name));
+  g.sort((a,b)=>(a._season??999)-(b._season??999)||a.name.localeCompare(b.name,'it'));
   return {group:true,items:g,key:g[0]._groupKey,title:g.find(x=>x._season===null)?.name||g[0]._base};
  });
 }
@@ -587,7 +697,7 @@ function draw(){
  el('list').innerHTML=groups.map(g=>{
   const xs=g.items,total=xs.reduce((a,x)=>a+(Number(x.total)||0),0),seen=xs.reduce((a,x)=>a+(Number(x.seen)||0),0),p=total?Math.min(100,Math.round(seen/total*100)):0,completed=total>0&&seen>=total,cover=xs.find(x=>x.cover)?.cover||'',fav=xs.some(x=>x.favorite);
   if(!g.group){const x=xs[0],pc=x.total?Math.min(100,Math.round(x.seen/x.total*100)):0,done=!!(x.total&&x.seen>=x.total);return `<article class="card" data-id="${escape(x.id)}"><div class="poster ${x.category==='Serie Tv'?'tv':''}">${x.cover?`<img class="cover-thumb" src="${escape(x.cover)}" alt="Copertina di ${escape(x.name)}" loading="lazy">`:x.category==='Anime'?'✦':'♡'}</div><div class="card-main"><div class="card-head"><div class="name" title="${escape(x.name)}">${escape(x.name)}</div><div class="card-actions"><button class="heart ${x.favorite?'fav':''}" data-action="favorite" aria-label="Preferito">${x.favorite?'♥':'♡'}</button><button class="dots" data-action="edit" aria-label="Modifica titolo">•••</button></div></div><div class="meta">${x.total?x.total+' episodi totali':'Episodi totali non impostati'}</div><div class="meter"><div class="fill" style="width:${pc}%"></div></div><div class="bottom"><span class="ep">${x.total?`${x.seen} / ${x.total} episodi`:`${x.seen} episodi visti`}</span>${done?'<span class="done">COMPLETATO ✓</span>':`<div class="episode-controls"><button class="btn minus" data-action="minus" aria-label="Diminuisci episodi">−</button><button class="btn plus" data-action="plus" aria-label="Aggiungi episodio">＋</button></div>`}</div></div></article>`}
-  const rows=xs.map((x,i)=>{const label=`Stagione ${i+1}`,sTotal=Number(x.total)||0,sSeen=Number(x.seen)||0,sDone=sTotal>0&&sSeen>=sTotal;return `<div class="season-row" data-id="${escape(x.id)}"><div class="season-info"><div class="season-label">${label}</div><div class="season-count">${sTotal?`${sSeen} / ${sTotal} episodi`:`${sSeen} episodi visti`}</div></div><div class="season-actions"><button class="season-edit" data-action="edit" aria-label="Modifica ${escape(label)}">•••</button><button class="btn season-minus" data-action="minus" aria-label="Meno episodio ${escape(label)}">−</button><button class="btn season-plus" data-action="plus" aria-label="Più episodio ${escape(label)}">＋</button></div></div>`}).join('');
+  const rows=xs.map((x,i)=>{const label=x.name,sTotal=Number(x.total)||0,sSeen=Number(x.seen)||0,sDone=sTotal>0&&sSeen>=sTotal;return `<div class="season-row" data-id="${escape(x.id)}"><div class="season-info"><div class="season-label">${label}</div><div class="season-count">${sTotal?`${sSeen} / ${sTotal} episodi`:`${sSeen} episodi visti`}</div></div><div class="season-actions"><button class="season-edit" data-action="edit" aria-label="Modifica ${escape(label)}">•••</button><button class="btn season-minus" data-action="minus" aria-label="Meno episodio ${escape(label)}">−</button><button class="btn season-plus" data-action="plus" aria-label="Più episodio ${escape(label)}">＋</button></div></div>`}).join('');
   return `<article class="card season-card" data-season-group="${escape(g.key)}"><div class="poster">${cover?`<img class="cover-thumb" src="${escape(cover)}" alt="Copertina di ${escape(g.title)}" loading="lazy">`:'✦'}</div><div class="card-main"><div class="card-head"><div class="name" title="${escape(g.title)}">${escape(g.title)}</div><div class="card-actions"><button class="heart ${fav?'fav':''}" data-action="group-favorite" aria-label="${fav?'Rimuovi serie dai':'Aggiungi serie ai'} preferiti">${fav?'♥':'♡'}</button></div></div><div class="meta season-total">${xs.length} stagioni <span>·</span> ${total?`${total} episodi complessivi`:'Episodi totali da completare'}</div><div class="meter"><div class="fill" style="width:${p}%"></div></div><div class="season-summary"><strong>${seen}${total?' / '+total:''}</strong><span>episodi visti in totale</span>${completed?'<em>COMPLETATO ✓</em>':''}</div><div class="season-list">${rows}</div></div></article>`;
  }).join('');
 }
@@ -747,7 +857,7 @@ el('form').addEventListener('submit',e=>{e.preventDefault();const name=el('name'
 el('delete').addEventListener('click',()=>{if(editing&&(!appSettings.confirmDelete||confirm('Vuoi rimuovere questo titolo dalla collezione?'))){items=items.filter(x=>x.id!==editing);save();close()}});
 // Online anime title + cover lookup via the public AniList GraphQL API.
 let lookupTimer=null, lookupController=null, lookupSeq=0;
-const animeQuery=`query ($search: String) { Page(perPage: 6) { media(search: $search, type: ANIME, sort: SEARCH_MATCH) { id title { userPreferred english romaji native } episodes coverImage { extraLarge large medium } siteUrl } } }`;
+const animeQuery=`query ($search: String) { Page(page: 1, perPage: 20) { media(search: $search, type: ANIME, sort: SEARCH_MATCH) { id title { userPreferred english romaji native } synonyms episodes format seasonYear status coverImage { extraLarge large medium } siteUrl } } }`;
 function titleFor(a){return a.title.english||a.title.romaji||a.title.userPreferred||a.title.native||'Anime';}
 el('name').addEventListener('input',()=>{
  if(category!=='Anime'||!el('overlay').classList.contains('open'))return;
@@ -762,8 +872,18 @@ el('name').addEventListener('input',()=>{
    if(!response.ok)throw new Error('HTTP '+response.status);
    const json=await response.json();if(seq!==lookupSeq)return;
    const results=json?.data?.Page?.media||[];
-   el('onlineResults').innerHTML=results.map(a=>`<button type="button" class="online-result" data-anime-id="${a.id}" data-title="${escape(titleFor(a))}" data-episodes="${a.episodes||0}" data-cover="${escape(a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||'')}" data-url="${escape(a.siteUrl||'')}"><img src="${escape(a.coverImage?.medium||a.coverImage?.large||'')}" alt=""><span><strong>${escape(titleFor(a))}</strong><span>${escape(a.title.romaji||a.title.native||'')} ${a.episodes?'· '+a.episodes+' episodi':''}</span></span><b>Usa</b></button>`).join('');
-   el('onlineStatus').textContent=results.length?`${results.length} risultati · scegli l'anime per compilare gli episodi`:'Nessun risultato';
+   const normalizeSearch=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('it').replace(/[’']/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+   const queryNorm=normalizeSearch(term);
+   results.sort((a,b)=>{
+    const score=x=>{const names=[x.title?.english,x.title?.romaji,x.title?.userPreferred,x.title?.native,...(x.synonyms||[])].map(normalizeSearch);
+     if(names.includes(queryNorm))return 0;
+     if(names.some(n=>n.startsWith(queryNorm)))return 1;
+     if(names.some(n=>queryNorm.startsWith(n)))return 2;
+     return 3;};
+    return score(a)-score(b);
+   });
+   el('onlineResults').innerHTML=results.map(a=>`<button type="button" class="online-result" data-anime-id="${a.id}" data-title="${escape(titleFor(a))}" data-episodes="${a.episodes||0}" data-cover="${escape(a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||'')}" data-url="${escape(a.siteUrl||'')}"><img src="${escape(a.coverImage?.medium||a.coverImage?.large||'')}" alt=""><span><strong>${escape(titleFor(a))}</strong><span>${escape(a.title.romaji||a.title.native||'')} ${a.format?'· '+escape(a.format.replaceAll('_',' ')):''} ${a.seasonYear?'· '+a.seasonYear:''} ${a.episodes?'· '+a.episodes+' episodi':''}</span></span><b>Usa</b></button>`).join('');
+   el('onlineStatus').textContent=results.length?`${results.length} risultati · ricerca ampliata, scegli il titolo corretto`:'Nessun risultato';
   }catch(err){if(err.name==='AbortError')return;el('onlineStatus').textContent='Ricerca non disponibile · puoi inserire il titolo manualmente';}
  },450);
 });
@@ -865,7 +985,28 @@ window.addEventListener('pageshow',()=>{const overlay=document.getElementById('p
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script><div class="character-onboarding" id="characterOnboarding" role="dialog" aria-modal="true" aria-labelledby="creatorTitle" hidden>
  <div class="creator-panel"><div class="creator-kicker">ANIME DIARY · SAIYAN AWAKENING</div><h2 id="creatorTitle">Crea il tuo guerriero</h2><p>Il tuo personaggio partirà dalla forma Normale e si evolverà con i tuoi anime completati.</p>
- <div class="creator-avatar-wrap"><div class="hero-avatar creator-avatar" id="creatorAvatar"><span class="avatar-aura"></span><svg class="avatar-svg" viewBox="0 0 160 190" aria-hidden="true"><g class="avatar-body"><path class="avatar-cape" d="M47 88 L20 155 L48 145 L62 175 L98 175 L112 145 L140 155 L113 88Z"/><path class="avatar-torso" d="M48 82 Q80 68 112 82 L124 145 Q80 162 36 145Z"/><path class="avatar-neck" d="M68 68H92V92H68Z"/><ellipse class="avatar-head" cx="80" cy="52" rx="33" ry="38"/><path class="avatar-hair" d="M47 48 Q39 4 75 13 Q94 -1 112 24 L116 52 L100 35 L91 21 L80 42 L67 25 L56 49Z"/><path class="avatar-eyes" d="M58 53l13 3m18 0 13-3"/><path class="avatar-mouth" d="M70 69q10 6 20 0"/><path class="avatar-belt" d="M39 130H121V141H39Z"/><path class="avatar-boots" d="M48 155H75V183H36V171Z M85 155H112L124 171V183H85Z"/></g></svg><span class="profile-transform-badge">🌱</span></div></div>
+ <div class="creator-avatar-wrap"><div class="hero-avatar creator-avatar" id="creatorAvatar"><span class="avatar-aura"></span><svg class="avatar-svg" viewBox="0 0 160 190" aria-hidden="true"><defs><linearGradient id="skinGradientCreator" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9ad"/><stop offset=".58" stop-color="#e8b58c"/><stop offset="1" stop-color="#bd795c"/></linearGradient></defs><g class="avatar-body">
+<path class="avatar-cape" d="M51 83L25 158L52 146L63 178H98L109 146L135 158L109 83Z"/>
+<path class="avatar-arm avatar-arm-left" d="M48 91Q33 95 30 119L38 143Q47 149 55 138L63 112Z"/>
+<path class="avatar-arm avatar-arm-right" d="M112 91Q127 95 130 119L122 143Q113 149 105 138L97 112Z"/>
+<path class="avatar-glove" d="M34 132Q43 128 55 137L51 151Q40 155 34 145Z M109 137Q121 128 126 132L126 145Q120 155 109 151Z"/>
+<path class="avatar-torso" d="M48 82Q80 67 112 82L124 145Q80 164 36 145Z"/>
+<path class="avatar-chest" d="M55 91L78 101L73 124L48 117Z M105 91L82 101L87 124L112 117Z"/>
+<path class="avatar-neck" d="M68 68H92V94H68Z"/>
+<path class="avatar-head" d="M48 43Q49 15 80 14Q111 15 112 43L108 68Q99 88 80 88Q61 88 52 68Z"/>
+<path class="avatar-ear" d="M49 51Q39 46 43 62Q47 70 53 65Z M111 51Q121 46 117 62Q113 70 107 65Z"/>
+<path class="avatar-hair" d="M47 48Q39 4 75 13Q94 -1 112 24L116 52L100 35L91 21L80 42L67 25L56 49Z"/>
+<path class="avatar-hair-shine" d="M55 35Q60 14 78 17L70 23L61 43Z M88 17Q104 18 108 34L100 28L94 24Z"/>
+<path class="avatar-brow" d="M56 49L72 52 M88 52L104 49"/>
+<path class="avatar-eyes" d="M58 53l13 3m18 0 13-3"/>
+<path class="avatar-nose" d="M79 55L76 64L82 65"/>
+<path class="avatar-mouth" d="M70 69q10 6 20 0"/>
+<path class="avatar-belt" d="M39 130H121V141H39Z"/>
+<path class="avatar-belt-emblem" d="M74 130H86V141H74Z"/>
+<path class="avatar-pants" d="M43 143L80 151L117 143L108 178H85L80 160L74 178H51Z"/>
+<path class="avatar-boots" d="M48 158H75V183H36V171Z M85 158H112L124 171V183H85Z"/>
+<path class="avatar-boot-detail" d="M39 171H72M88 171H120"/>
+</g></svg><span class="profile-transform-badge">🌱</span></div></div>
  <label>Nome del guerriero<input id="creatorName" maxlength="24" placeholder="Es. Akira"></label>
  <div class="builder-grid creator-grid"><label>Capelli<select id="creatorHair"><option value="spiky">Saiyan a punte</option><option value="long">Lunghi</option><option value="short">Corti</option><option value="fringe">Frangia</option><option value="wild">Selvaggi</option><option value="bald">Rasati</option></select></label><label>Volto<select id="creatorFace"><option value="hero">Fiero</option><option value="calm">Calmo</option><option value="stern">Determinato</option><option value="smile">Sorridente</option><option value="scar">Cicatrice</option></select></label><label>Corpo<select id="creatorBody"><option value="athletic">Atletico</option><option value="slim">Snello</option><option value="strong">Robusto</option></select></label><label>Indumenti<select id="creatorClothes"><option value="gi">Divisa da combattimento</option><option value="armor">Armatura Saiyan</option><option value="street">Casual</option><option value="cape">Mantello</option><option value="ninja">Ninja</option></select></label><label>Colore capelli<select id="creatorHairColor"><option value="#202334">Nero</option><option value="#5a3826">Castano</option><option value="#e7d84b">Oro</option><option value="#46c8ff">Azzurro</option><option value="#c7d7e8">Argento</option><option value="#e94a55">Rosso</option><option value="#8d65ff">Viola</option></select></label></div>
  <button id="createWarrior" class="settings-action creator-cta">⚡ Crea il personaggio e inizia</button>
