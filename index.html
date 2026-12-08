@@ -775,10 +775,14 @@ let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,disc
 const gqlEndpoint='https://graphql.anilist.co';
 async function anilistQuery(query,variables={}){
  const res=await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
- if(!res.ok)throw new Error('Servizio anime momentaneamente non disponibile ('+res.status+')');
- const data=await res.json();if(data.errors)throw new Error(data.errors[0]?.message||'Errore AniList');return data.data;
+ let data=null;try{data=await res.json();}catch{}
+ if(data?.errors?.length){const msg=data.errors.map(x=>x.message).filter(Boolean).join(' · ');throw new Error(msg||'AniList ha rifiutato la richiesta');}
+ if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+'). Riprova tra poco.');
+ if(!data?.data)throw new Error('Risposta AniList incompleta. Riprova.');
+ return data.data;
 }
-const discoveryFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks(type:STREAMING){site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}}`;
+const discoveryFields=`id title{english romaji native} description(asHtml:false) genres episodes format status seasonYear startDate{year month day} duration source averageScore popularity coverImage{extraLarge large medium} trailer{site id}`;
+const detailFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}}`;
 function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.native||'Titolo non disponibile'}
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
 function safeDescription(d){return String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?i>/gi,'').replace(/<\/?b>/gi,'').replace(/<\/?em>/gi,'').replace(/<\/?strong>/gi,'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim()}
@@ -922,7 +926,7 @@ function renderMediaMini(m,kind='related'){
 async function showAnimeDetail(id){
  const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Carico la scheda completa da AniList…</div>';
  try{
-  const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${discoveryFields}}}`,{id:Number(id)});
+  const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${detailFields}}}`,{id:Number(id)});
   const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);
   const studio=a.studios?.nodes?.map(x=>x.name).filter(Boolean).join(', ')||'Non disponibile';
   const statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'};
