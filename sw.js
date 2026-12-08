@@ -1,4 +1,4 @@
-const CACHE="anime-diary-pull-sync-v22";
+const CACHE="anime-diary-audio-fixed-v23";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {

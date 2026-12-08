@@ -254,7 +254,7 @@ body.modal-open .overlay{z-index:10020!important}
 }
 </style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
-<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-no-original.mp3" preload="auto"></audio>
+<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-original.mp3" preload="auto"></audio>
 <main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
 <nav class="tabs filter-tabs"><button class="tab active" data-filter="all">I MIEI ANIME</button><button class="tab" data-filter="progress">IN CORSO</button><button class="tab" data-filter="completed">COMPLETATI</button><button class="tab" data-filter="favorites">PREFERITI</button></nav>
 <div class="collection-tools"><input id="search" class="search" placeholder="⌕ Cerca nella collezione..." aria-label="Cerca titoli"><select class="category-select" id="categorySelect" aria-label="Categoria"><option>Anime</option><option>Serie Tv</option></select></div>
@@ -339,8 +339,8 @@ draw();
      const finish=()=>{if(completed)return;completed=true;originalAudio.removeEventListener('ended',finish);originalAudio.removeEventListener('error',finish);done&&done();};
      originalAudio.addEventListener('ended',finish,{once:true});
      originalAudio.addEventListener('error',finish,{once:true});
-     const p=originalAudio.play();if(p&&typeof p.catch==='function')p.catch(finish);
-     setTimeout(finish,2600);
+     const p=originalAudio.play();if(p&&typeof p.catch==='function')p.catch(()=>{originalAudio.pause();finish();});
+     setTimeout(finish,3200);
    }catch(err){done&&done();}
  }
  if(soundButton){
