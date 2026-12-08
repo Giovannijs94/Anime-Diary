@@ -297,6 +297,39 @@ body.modal-open .overlay{z-index:10020!important}
 .anime-detail-close{width:100%;margin-top:14px;padding:12px;border:1px solid #435673;border-radius:12px;background:#1a2639;color:#fff;font-weight:850}
 @media(max-width:370px){.genre-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discover-anime img{height:146px}.discover-title{font-size:24px}}
 
+
+/* V31 Settings console */
+.settings-view{display:none;position:fixed;inset:0;z-index:19;overflow-y:auto;background:radial-gradient(ellipse at 92% 0%,#263d5b 0,transparent 38%),#090c13;color:#f4f7ff;padding:calc(18px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom))}
+.settings-view.active{display:block}
+.settings-profile{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #394d69;border-radius:12px 22px 12px 22px;background:linear-gradient(120deg,#172c45,#111b2d 70%,#291a32);margin:10px 0 20px}
+.settings-profile img{width:62px;height:62px;object-fit:cover;border-radius:13px;border:1px solid #536e90}
+.settings-profile strong{display:block;font-size:17px;letter-spacing:1px}.settings-profile small,.settings-version{display:block;color:#aab8ce;font-size:11px;margin-top:3px}.settings-version{color:#ff8793;font-weight:800;letter-spacing:1px;font-size:9px}
+.settings-section{margin:14px 0;padding:14px;border:1px solid #2e4059;border-radius:10px 20px 10px 20px;background:linear-gradient(145deg,#142138,#101827)}
+.settings-section h2{font-size:14px;margin:0 0 11px;color:#ff8793;letter-spacing:.3px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #29394e;min-height:54px}
+.settings-row:last-child{border-bottom:0}.settings-row span{min-width:0}.settings-row b{display:block;font-size:12px}.settings-row small{display:block;color:#9eacc2;font-size:10px;margin-top:3px}
+.settings-row select{max-width:48%;min-width:116px;padding:9px 8px;background:#1a2a40;color:#f5f7fc;border:1px solid #405672;border-radius:9px;font-size:11px}
+.setting-switch{appearance:none;flex:0 0 43px;width:43px;height:25px;border-radius:20px;background:#39485e;border:1px solid #52647e;position:relative;cursor:pointer}
+.setting-switch:before{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#dce4ef;top:2px;left:2px;transition:transform .18s}
+.setting-switch:checked{background:linear-gradient(90deg,#d93650,#e96a31);border-color:#ff6574}.setting-switch:checked:before{transform:translateX(18px);background:white}
+.settings-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.settings-action{padding:12px 8px;border:1px solid #465d79;border-radius:10px 15px 10px 15px;background:linear-gradient(110deg,#1d3048,#24364c);color:#fff;font-size:11px;font-weight:850}
+.settings-action:active{transform:scale(.98)}.settings-action.danger{width:100%;border-color:#843c4c;background:#3a1c2a;color:#ffb1ba}
+.settings-note{font-size:10px;line-height:1.55;color:#93a4bd;margin:10px 0 0}
+.settings-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.settings-stats div{text-align:center;padding:11px 4px;border:1px solid #31445e;background:#101a2a;border-radius:9px}
+.settings-stats b{display:block;font-size:19px;color:#ffd166}.settings-stats small{font-size:9px;color:#aab8ce}
+.settings-footer{text-align:center;color:#71829d;font-size:10px;padding:16px 0}
+body.theme-blue{--pink:#31bce8;--violet:#247de0;--cyan:#68eaff;--gold:#a6efff}
+body.theme-violet{--pink:#a66bff;--violet:#e04caa;--cyan:#c6a5ff;--gold:#f3b7ff}
+body.theme-light{--bg:#edf2fa;--surface:#fff;--surface2:#e8eef8;--ink:#17243a;--muted:#586a84;--pink:#d93650;--violet:#e96a31;--cyan:#168db5;--stroke:#c6d2e3;--gold:#b87912;background:#edf2fa;color:#17243a}
+body.theme-light .settings-view,body.theme-light .discover-view{background:#f0f4fb;color:#17243a}
+body.theme-light .settings-section,body.theme-light .settings-profile{background:linear-gradient(145deg,#fff,#e7edf7);border-color:#c5d2e5}
+body.theme-light .settings-row select{background:#fff;color:#17243a}
+body.cover-compact .poster{width:48px;height:64px}body.cover-compact .card{grid-template-columns:48px 1fr}
+body.cover-normal .poster{width:58px;height:76px}body.cover-normal .card{grid-template-columns:58px 1fr}
+body.cover-large .poster{width:70px;height:96px}body.cover-large .card{grid-template-columns:70px 1fr}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+body.hide-discover-scores .discover-score{display:none!important}
 </style><style>
 /* V25: Card controls have dedicated, non-overlapping layout zones. */
 .card{grid-template-columns:68px minmax(0,1fr)!important;gap:11px!important;padding:10px!important;align-items:center!important;}
@@ -344,10 +377,32 @@ body.modal-open .overlay{z-index:10020!important}
 <label class="field">Episodi già visti<input id="seen" type="number" min="0" max="99999" value="0"></label>
 <div class="actions"><button type="button" class="cancel" id="cancel">Indietro</button><button type="submit" class="primary">Salva progressi</button></div><button type="button" class="delete" id="delete">Rimuovi dalla collezione</button>
 </form></section></div>
+
+<section class="settings-view" id="settingsView" aria-label="Impostazioni Anime Diary">
+ <div class="discover-top"><div><div class="discover-kicker">HUNTER ASSOCIATION · CONTROL ROOM</div><h1 class="discover-title">Impostazioni</h1><div class="discover-sub">Personalizza la tua avventura.</div></div><button class="sound-toggle" type="button" aria-label="Torna alla Home" id="settingsBack">✕</button></div>
+ <div class="settings-profile"><img src="anime-diary-hxh-logo.png" alt="Anime Diary Hunter x Hunter"><div><strong>ANIME DIARY</strong><small>Il tuo archivio da Hunter</small><span class="settings-version">VERSIONE 31 · HUNTER MODE</span></div></div>
+ <section class="settings-section"><h2>🎨 Aspetto e personalizzazione</h2>
+  <label class="settings-row"><span><b>Tema dell'app</b><small>Colore e atmosfera</small></span><select id="settingTheme"><option value="hxh">Hunter · Rosso e blu</option><option value="blue">Nen · Blu e cyan</option><option value="violet">Phantom · Viola</option><option value="light">Chiaro · Giorno</option></select></label>
+  <label class="settings-row"><span><b>Dimensione copertine</b><small>Compatta o più grande</small></span><select id="settingCovers"><option value="compact">Compatta</option><option value="normal">Normale</option><option value="large">Grande</option></select></label>
+  <label class="settings-row"><span><b>Animazioni ridotte</b><small>Movimenti più discreti</small></span><input type="checkbox" class="setting-switch" id="settingMotion"></label>
+  <label class="settings-row"><span><b>Mostra punteggi</b><small>Valutazioni nelle copertine Scopri</small></span><input type="checkbox" class="setting-switch" id="settingScores"></label>
+ </section>
+ <section class="settings-section"><h2>📚 La mia collezione</h2>
+  <label class="settings-row"><span><b>Ordina anime</b><small>Come visualizzare la lista</small></span><select id="settingSort"><option value="recent">Aggiunti di recente</option><option value="alpha">Titolo A–Z</option><option value="progress">Progresso maggiore</option><option value="incomplete">Da completare</option></select></label>
+  <label class="settings-row"><span><b>Categoria iniziale</b><small>Quando torni alla Home</small></span><select id="settingCategory"><option value="Anime">Anime</option><option value="Serie Tv">Serie TV</option></select></label>
+  <label class="settings-row"><span><b>Conferma eliminazione</b><small>Evita rimozioni accidentali</small></span><input type="checkbox" class="setting-switch" id="settingConfirm" checked></label>
+  <div class="settings-action-grid"><button id="exportBackup" class="settings-action">⬇ Esporta backup JSON</button><button id="importBackup" class="settings-action">⬆ Ripristina backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+  <p class="settings-note">Il backup contiene titoli, copertine, preferiti e progressi. Conservalo in File o iCloud.</p>
+ </section>
+ <section class="settings-section"><h2>📊 Il tuo percorso</h2><div class="settings-stats"><div><b id="settingCount">0</b><small>Serie</small></div><div><b id="settingEpisodes">0</b><small>Episodi visti</small></div><div><b id="settingFinished">0</b><small>Completati</small></div><div><b id="settingFavorites">0</b><small>Preferiti</small></div></div></section>
+ <section class="settings-section"><h2>🔊 Esperienza Anime Diary</h2><label class="settings-row"><span><b>Audio del refresh</b><small>Effetto vocale di Luffy</small></span><input type="checkbox" class="setting-switch" id="settingSound" checked></label><div class="settings-note">Le notifiche per nuovi episodi/stagioni non sono attivate: questa PWA non può garantire notifiche in background senza un servizio dedicato. Le preferenze e il backup funzionano anche offline.</div></section>
+ <section class="settings-section settings-danger"><h2>🛡️ Gestione dati</h2><button class="settings-action danger" id="resetSettings">Ripristina preferenze iniziali</button><p class="settings-note">Non cancella la tua collezione.</p></section>
+ <footer class="settings-footer">Anime Diary · Made for your anime journey ✦</footer>
+</section>
 <script>
 (()=> {
-const KEY='otaku-diary-mobile-v2';let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch{}
-let category='Anime',editing=null,activeFilter='all';
+const KEY='otaku-diary-mobile-v2',SETTINGS_KEY='anime-diary-settings-v1';let appSettings={theme:'hxh',covers:'normal',motion:false,scores:true,sort:'recent',category:'Anime',confirmDelete:true,sound:true};try{appSettings={...appSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}}catch{}let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch{}
+let category=appSettings.category||'Anime',editing=null,activeFilter='all';
 const el=id=>document.getElementById(id);
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('Il browser non permette il salvataggio. Prova ad aprire il file in Safari.')}draw()}
@@ -378,6 +433,7 @@ function draw(){
  const q=el('search').value.trim().toLowerCase();
  const groups=allGroups.filter(g=>g.items[0].category===category&&(!q||g.title.toLowerCase().includes(q)||g.items.some(x=>x.name.toLowerCase().includes(q)))&&
   (activeFilter==='all'||(activeFilter==='progress'&&g.items.some(x=>!x.total||x.seen<x.total))||(activeFilter==='completed'&&g.items.every(x=>x.total&&x.seen>=x.total))||(activeFilter==='favorites'&&g.items.some(x=>x.favorite))));
+ groups.sort((a,b)=>{const A=a.items[0],B=b.items[0];if(appSettings.sort==='alpha')return a.title.localeCompare(b.title,'it');if(appSettings.sort==='progress'){const pa=(a.items.reduce((s,x)=>s+(+x.seen||0),0)/Math.max(1,a.items.reduce((s,x)=>s+(+x.total||0),0))),pb=(b.items.reduce((s,x)=>s+(+x.seen||0),0)/Math.max(1,b.items.reduce((s,x)=>s+(+x.total||0),0)));return pb-pa;}if(appSettings.sort==='incomplete'){const da=A.total&&A.seen>=A.total?1:0,db=B.total&&B.seen>=B.total?1:0;return da-db;}return items.indexOf(B)-items.indexOf(A);});
  el('count').textContent=groups.length+(groups.length===1?' serie':' serie');
  if(!groups.length){el('list').innerHTML=`<div class="empty"><b>${q?'Nessun titolo trovato':'La tua saga comincia qui!'}</b>${q?'Cerca con un altro nome.':'Aggiungi il primo titolo e inizia la tua scalata.'}</div>`;return}
  el('list').innerHTML=groups.map(g=>{
@@ -390,7 +446,7 @@ function draw(){
 function close(){el('overlay').classList.remove('open');document.body.classList.remove('modal-open')}
 function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;el('formTitle').textContent=x?'Modifica titolo ✦':`Aggiungi ${category==='Anime'?'un anime':'una serie Tv'} ✧`;el('name').value=x?x.name:'';el('selectedCover').value=x?x.cover||'':'';el('onlineSearch').style.display=category==='Anime'?'block':'none';el('onlineResults').innerHTML='';el('onlineStatus').textContent=x&&x.cover?'Copertina già selezionata':'Scrivi almeno 2 lettere';el('totalEp').value=x&&x.total?x.total:'';el('totalEpField').style.display=category==='Anime'?'none':'block';el('seen').value=x?x.seen:0;el('delete').style.display=x?'block':'none';el('overlay').classList.add('open');document.body.classList.add('modal-open');}
 document.querySelectorAll('.filter-tabs .tab').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t===b));draw()}));
-el('categorySelect').addEventListener('change',e=>{category=e.target.value;draw()});if(el('mockSearch'))el('mockSearch').addEventListener('click',()=>el('search').focus());
+el('categorySelect').value=category;el('categorySelect').addEventListener('change',e=>{category=e.target.value;appSettings.category=category;persistSettings();draw()});if(el('mockSearch'))el('mockSearch').addEventListener('click',()=>el('search').focus());
 
 // V28: full discovery page powered by AniList public GraphQL.
 const discoverGenres=['Azione','Avventura','Commedia','Drammatico','Fantasy','Horror','Romance','Fantascienza','Sport','Mistero','Psicologico','Slice of Life','Soprannaturale','Thriller','Musica','Mecha','Maghette','Parodia','Superpoteri','Militare','Storico','Scolastico','Demoni','Spazio','Poliziesco','Vampiri','Arti marziali','Cucina','Bambini','Ecchi'];
@@ -445,11 +501,30 @@ document.getElementById('discoverView').addEventListener('click',e=>{const card=
 el('discoverBack').addEventListener('click',()=>{el('discoverView').classList.remove('active');el('discoverView').scrollTop=0;document.querySelector('[data-nav="home"]').classList.add('active');document.querySelector('[data-nav="discover"]').classList.remove('active');});
 renderGenres();
 
-document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav!=='discover')el('discoverView').classList.remove('active');document.querySelectorAll('.bottom-nav button').forEach(t=>t.classList.toggle('active',t===b));if(b.dataset.nav==='home'){el('discoverView').classList.remove('active');activeFilter='all';document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.filter==='all'));draw();window.scrollTo({top:0,behavior:'smooth'});}else if(b.dataset.nav==='stats'){alert('Titoli: '+items.length+'\nEpisodi visti: '+items.reduce((s,x)=>s+(Number(x.seen)||0),0)+'\nCompletati: '+items.filter(x=>x.total&&x.seen>=x.total).length);}else if(b.dataset.nav==='discover'){el('discoverView').classList.add('active');if(!discoverLoaded){discoverLoaded=true;loadTrending();}}else if(b.dataset.nav==='settings'){const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime-diary-backup.json';a.click();URL.revokeObjectURL(url);}}));
+
+// Anime Diary Settings: persisted separately from the collection.
+function persistSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(appSettings));}catch{}}
+function applySettings(){
+ document.body.classList.toggle('theme-blue',appSettings.theme==='blue');document.body.classList.toggle('theme-violet',appSettings.theme==='violet');document.body.classList.toggle('theme-light',appSettings.theme==='light');
+ document.body.classList.remove('cover-compact','cover-normal','cover-large');document.body.classList.add('cover-'+(appSettings.covers||'normal'));
+ document.body.classList.toggle('reduce-motion',!!appSettings.motion);document.body.classList.toggle('hide-discover-scores',!appSettings.scores);
+ const pairs={settingTheme:'theme',settingCovers:'covers',settingMotion:'motion',settingScores:'scores',settingSort:'sort',settingCategory:'category',settingConfirm:'confirmDelete',settingSound:'sound'};
+ Object.entries(pairs).forEach(([id,key])=>{const c=el(id);if(c){if(c.type==='checkbox')c.checked=!!appSettings[key];else c.value=appSettings[key]||c.value;}});
+}
+function refreshSettingsStats(){const groups=groupedRecords(items);el('settingCount').textContent=groups.length;el('settingEpisodes').textContent=items.reduce((s,x)=>s+(Number(x.seen)||0),0);el('settingFinished').textContent=groups.filter(g=>g.items.reduce((s,x)=>s+(Number(x.seen)||0),0)>=g.items.reduce((s,x)=>s+(Number(x.total)||0),0)&&g.items.some(x=>Number(x.total)>0)).length;el('settingFavorites').textContent=groups.filter(g=>g.items.some(x=>x.favorite)).length;}
+applySettings();refreshSettingsStats();
+const settingsMap={settingTheme:'theme',settingCovers:'covers',settingMotion:'motion',settingScores:'scores',settingSort:'sort',settingCategory:'category',settingConfirm:'confirmDelete',settingSound:'sound'};
+Object.entries(settingsMap).forEach(([id,key])=>{const c=el(id);if(!c)return;c.addEventListener('change',()=>{appSettings[key]=c.type==='checkbox'?c.checked:c.value;persistSettings();applySettings();if(key==='sort')draw();if(key==='category'){category=appSettings.category;el('categorySelect').value=category;draw();}if(key==='sound')try{localStorage.setItem('anime-diary-refresh-sound',appSettings.sound?'1':'0')}catch{};});});
+function exportCollection(){const payload={app:'Anime Diary',version:31,exportedAt:new Date().toISOString(),items};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime-diary-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+el('exportBackup').addEventListener('click',exportCollection);el('importBackup').addEventListener('click',()=>el('backupFile').click());
+el('backupFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.items;if(!Array.isArray(incoming)||incoming.some(x=>!x||typeof x.name!=='string'))throw new Error('Il file non sembra un backup Anime Diary valido.');if(!confirm('Ripristinare questo backup? La collezione attuale verrà sostituita con quella del file.'))return;items=incoming.map(x=>({...x,id:String(x.id||Date.now()+Math.random()),name:String(x.name).trim(),category:x.category==='Serie Tv'?'Serie Tv':'Anime',total:Math.max(0,Number(x.total)||0),seen:Math.max(0,Number(x.seen)||0),cover:typeof x.cover==='string'?x.cover:'',favorite:!!x.favorite}));save();refreshSettingsStats();alert('Backup ripristinato. La collezione è stata aggiornata.');}catch(err){alert(err.message||'Non riesco a leggere il backup.');}finally{e.target.value='';}});
+el('resetSettings').addEventListener('click',()=>{if(!confirm('Ripristinare le preferenze iniziali? La collezione non verrà cancellata.'))return;appSettings={theme:'hxh',covers:'normal',motion:false,scores:true,sort:'recent',category:'Anime',confirmDelete:true,sound:true};persistSettings();applySettings();category='Anime';el('categorySelect').value='Anime';try{localStorage.setItem('anime-diary-refresh-sound','1')}catch{}draw();});
+el('settingsBack').addEventListener('click',()=>{el('settingsView').classList.remove('active');document.querySelector('[data-nav="home"]').click();});
+document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav!=='discover')el('discoverView').classList.remove('active');if(b.dataset.nav!=='settings')el('settingsView').classList.remove('active');document.querySelectorAll('.bottom-nav button').forEach(t=>t.classList.toggle('active',t===b));if(b.dataset.nav==='home'){el('discoverView').classList.remove('active');activeFilter='all';document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.filter==='all'));draw();window.scrollTo({top:0,behavior:'smooth'});}else if(b.dataset.nav==='stats'){alert('Titoli: '+items.length+'\nEpisodi visti: '+items.reduce((s,x)=>s+(Number(x.seen)||0),0)+'\nCompletati: '+items.filter(x=>x.total&&x.seen>=x.total).length);}else if(b.dataset.nav==='discover'){el('discoverView').classList.add('active');if(!discoverLoaded){discoverLoaded=true;loadTrending();}}else if(b.dataset.nav==='settings'){el('settingsView').classList.add('active');refreshSettingsStats();}}));
 el('search').addEventListener('input',draw);el('add').addEventListener('click',()=>openForm());el('cancel').addEventListener('click',close);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))close()});
 el('list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='group-favorite'){const card=b.closest('[data-season-group]'),key=card&&card.dataset.seasonGroup,g=groupedRecords(items).find(z=>z.key===key);if(!g)return;const turnOff=g.items.some(x=>x.favorite);g.items.forEach(x=>x.favorite=!turnOff);save();return;}const card=b.closest('[data-id]'),id=card&&card.dataset.id,x=items.find(a=>a.id===id);if(!x)return;switch(b.dataset.action){case'favorite':x.favorite=!x.favorite;save();break;case'plus':x.seen++;if(x.total)x.seen=Math.min(x.seen,x.total);save();break;case'minus':x.seen=Math.max(0,x.seen-1);save();break;case'edit':openForm(id);break;}});
 el('form').addEventListener('submit',e=>{e.preventDefault();const name=el('name').value.trim();if(!name)return;let total=Math.max(0,Number(el('totalEp').value)||0),seen=Math.max(0,Number(el('seen').value)||0);if(category==='Anime'&&!editing&&!el('selectedCover').value)total=0;if(total)seen=Math.min(total,seen);if(editing){const x=items.find(a=>a.id===editing);if(x)Object.assign(x,{name,total,seen,cover:el('selectedCover').value||x.cover||''})}else items.unshift({id:Date.now().toString()+Math.random().toString(36).slice(2),name,category,total,seen,cover:el('selectedCover').value||''});save();close();});
-el('delete').addEventListener('click',()=>{if(editing&&confirm('Vuoi rimuovere questo titolo dalla collezione?')){items=items.filter(x=>x.id!==editing);save();close()}});
+el('delete').addEventListener('click',()=>{if(editing&&(!appSettings.confirmDelete||confirm('Vuoi rimuovere questo titolo dalla collezione?'))){items=items.filter(x=>x.id!==editing);save();close()}});
 // Online anime title + cover lookup via the public AniList GraphQL API.
 let lookupTimer=null, lookupController=null, lookupSeq=0;
 const animeQuery=`query ($search: String) { Page(perPage: 6) { media(search: $search, type: ANIME, sort: SEARCH_MATCH) { id title { userPreferred english romaji native } episodes coverImage { extraLarge large medium } siteUrl } } }`;
@@ -486,7 +561,7 @@ draw();
  const wrap=document.getElementById('pullLuffy'),label=document.getElementById('pullLabel');
  const soundButton=document.getElementById('soundToggle');
  if(!wrap)return;
- let startY=0,startX=0,pull=0,tracking=false,refreshing=false,soundEnabled=true,previewBusy=false;
+ let startY=0,startX=0,pull=0,tracking=false,refreshing=false,soundEnabled=(localStorage.getItem('anime-diary-refresh-sound')!=='0'),previewBusy=false;
  const originalAudio=document.getElementById('luffyOriginalAudio');
  function playOriginal(done,preview=false){
    if(!soundEnabled&&!preview){done&&done();return;}
