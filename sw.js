@@ -1,5 +1,5 @@
-const CACHE="anime-diary-final-pull-v18";
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png"];
+const CACHE="anime-diary-reference-polish-v19";
+const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png","./strawhat-skull.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
