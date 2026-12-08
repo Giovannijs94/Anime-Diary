@@ -22,43 +22,59 @@
 .pull-luffy .fist{position:absolute;left:29px;top:calc(var(--stretch,0px) + 7px);width:55px;height:44px;border:2px solid #6f1827;border-radius:19px 16px 15px 15px;background:linear-gradient(145deg,#ffd2a2,#eaa16d);transform:rotate(-8deg)}
 .pull-luffy .fist:before{content:"";position:absolute;left:3px;top:-12px;width:29px;height:23px;border:2px solid #6f1827;border-radius:14px 14px 8px 8px;background:linear-gradient(#ffd8ae,#eaa16d);transform:rotate(-22deg)}
 .pull-luffy .fist:after{content:"";position:absolute;right:4px;top:8px;width:13px;height:20px;border-radius:8px;background:#d98a58;box-shadow:-12px 0 #f3b27e,-24px 1px #f3b27e}
-.pull-luffy .pull-label{position:absolute;top:calc(var(--stretch,0px) + 56px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:950;letter-spacing:1.2px;color:#ffd166;text-shadow:0 2px 6px #000;background:#101827dd;border:1px solid #e34b55;border-radius:8px;padding:5px 9px}
-.pull-luffy.ready .pull-label{color:#32d9f5;border-color:#32d9f5}
+
+
 
 /* Luffy-inspired recognizable straw hat, black hair, scar, and red sleeve */
 .pull-luffy .luffy-head{position:absolute;top:-66px;left:8px;width:98px;height:76px;z-index:2;filter:drop-shadow(0 3px 4px #0008)}
 .pull-luffy .arm{z-index:1;left:43px;background:linear-gradient(90deg,#f0bd8d,#ffd3a6 42%,#e8a16b);border:2px solid #6f3022}
 .pull-luffy .cuff{z-index:2;background:repeating-linear-gradient(90deg,#e83d49 0 8px,#b91f31 8px 11px);border-color:#6f1827;height:25px;top:calc(var(--stretch,0px) - 10px);left:35px;width:44px}
 .pull-luffy .fist{z-index:3;top:calc(var(--stretch,0px) + 10px);background:linear-gradient(145deg,#ffd8ae,#eaa16d);border-color:#6f3022}
-.pull-luffy .pull-label{z-index:4}
+
 
 body{background:#080b12;color:#f7f7fa}.app{max-width:520px;padding:env(safe-area-inset-top) 0 calc(94px + env(safe-area-inset-bottom))}.top,.hero,.stats{display:none}
 .mock-header{height:clamp(112px,31vw,156px);position:relative;background:#080b12 url('anime-diary-banner.jpg') center/cover no-repeat;border-bottom:2px solid #222b3b;margin:0 0 12px}.mock-search{position:absolute;right:13px;top:15px;width:44px;height:44px;border:2px solid #6b7180;border-radius:50%;background:#070a10d9;color:white;font-size:25px}
 .filter-tabs{display:flex;gap:0;justify-content:space-around;border-bottom:2px solid #303541;margin:0 13px 15px;padding:0;background:transparent;border-radius:0}.filter-tabs .tab{flex:1;padding:13px 2px;font-size:clamp(10px,3vw,13px);white-space:nowrap;border-radius:0;color:#d4d5dc;background:transparent;position:relative}.filter-tabs .tab.active{background:linear-gradient(180deg,#f13c4730,#f13c470c);color:#fff;box-shadow:none}.filter-tabs .tab.active:after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:4px;background:#ff4551;box-shadow:0 0 12px #ff4551}
 .collection-tools{display:flex;align-items:center;gap:8px;margin:0 14px 12px}.collection-tools .search{margin:0;padding:10px 12px;border-radius:22px;background:#10131c;border-color:#252a35;flex:1;min-width:0}.category-select{background:#121722;color:#ddd;border:1px solid #343b49;border-radius:9px;padding:10px 7px;font-size:11px;max-width:100px}
 .head{margin:0 16px 10px}.head h3{font-size:15px}.list{padding:0 13px;gap:9px}.card{grid-template-columns:78px 1fr;gap:10px;padding:7px;background:linear-gradient(110deg,#141923,#10131b);border:1px solid #272d39;border-radius:14px;box-shadow:0 5px 13px #0005;min-height:110px}.poster{width:78px;height:90px;border-radius:10px;background:#202632;align-self:center}.poster:after{display:none}.cover-thumb{width:78px;height:90px;border-radius:10px}.name{font-size:16px;padding-right:28px;line-height:1.35}.meta{display:none}.meter{height:9px;border-radius:12px;background:#333744;margin:10px 0 6px}.fill{background:#f13d4c;border-radius:12px}.bottom{gap:5px}.ep{font-size:12px;color:#e3e5ed;text-align:right}.btn{height:26px;min-width:26px;border-radius:50%;background:#171d29;border-color:#414958;font-size:14px}.heart{position:absolute;right:9px;bottom:10px;border:0;background:transparent;color:#f5f5fa;font-size:23px;line-height:1;padding:0}.heart.fav{color:#ff4352}.dots{right:7px;top:5px;font-size:16px}.done{background:transparent;color:#ff5660;font-size:9px}.fab{left:auto;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;width:64px;height:64px;border-radius:50%;padding:0;font-size:37px;line-height:1;background:#e52d3b;border:2px solid #ff5964;box-shadow:0 5px 22px #f02d3b55}.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));padding:8px 8px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;background:#090c13;border-top:1px solid #323846}.bottom-nav button{flex:1;border:0;background:transparent;color:#c7c9d2;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}.bottom-nav button .nav-icon{font-size:23px;line-height:1}.bottom-nav button.active{color:#ff3948}.foot{display:none}
-.pull-luffy{width:100%;height:0;left:0;transform:none;filter:none}.pull-luffy .luffy-head{top:0;left:calc(50% - 49px);width:98px;height:76px}.pull-luffy .arm{left:calc(50% - 12px);width:25px;border-radius:15px;background:linear-gradient(90deg,#d99a68,#ffd2a2 45%,#e6a16b);border-color:#79422e}.pull-luffy .cuff{left:calc(50% - 21px);width:43px;background:repeating-linear-gradient(90deg,#e83d49 0 8px,#b91f31 8px 11px)}.pull-luffy .fist{left:calc(50% - 29px);width:58px;height:51px}.pull-luffy .pull-label{top:calc(var(--stretch,0px) + 64px);background:#090c13ef;color:#fff;border:0;border-radius:0;font-size:12px;letter-spacing:.7px;text-shadow:0 0 8px #f33}.pull-luffy.ready .pull-label{color:#fff}.pull-luffy .release-skull{position:absolute;top:calc(var(--stretch,0px) + 103px);left:50%;transform:translateX(-50%);font-size:36px;opacity:0;filter:drop-shadow(0 0 9px #f33)}.pull-luffy.ready .release-skull{opacity:1}.pull-luffy .comic{position:absolute;top:calc(var(--stretch,0px) + 72px);left:calc(50% + 28px);font-size:clamp(20px,7vw,32px);font-weight:1000;font-style:italic;line-height:.95;color:white;text-shadow:2px 2px #050505,-2px -2px #050505,0 0 8px #f22;transform:rotate(8deg);opacity:0}.pull-luffy.ready .comic{opacity:1}@media(min-width:520px){.mock-header{height:156px}}
+.pull-luffy{width:100%;height:0;left:0;transform:none;filter:none}.pull-luffy .luffy-head{top:0;left:calc(50% - 49px);width:98px;height:76px}.pull-luffy .arm{left:calc(50% - 12px);width:25px;border-radius:15px;background:linear-gradient(90deg,#d99a68,#ffd2a2 45%,#e6a16b);border-color:#79422e}.pull-luffy .cuff{left:calc(50% - 21px);width:43px;background:repeating-linear-gradient(90deg,#e83d49 0 8px,#b91f31 8px 11px)}.pull-luffy .fist{left:calc(50% - 29px);width:58px;height:51px}.pull-luffy .release-skull{position:absolute;top:calc(var(--stretch,0px) + 103px);left:50%;transform:translateX(-50%);font-size:36px;opacity:0;filter:drop-shadow(0 0 9px #f33)}.pull-luffy.ready .release-skull{opacity:1}.pull-luffy .comic{position:absolute;top:calc(var(--stretch,0px) + 72px);left:calc(50% + 28px);font-size:clamp(20px,7vw,32px);font-weight:1000;font-style:italic;line-height:.95;color:white;text-shadow:2px 2px #050505,-2px -2px #050505,0 0 8px #f22;transform:rotate(8deg);opacity:0}.pull-luffy.ready .comic{opacity:1}@media(min-width:520px){.mock-header{height:156px}}
 
 /* Refined mockup-matched Luffy stretch sequence */
 .mock-header{background-position:center;background-size:cover}
 .mock-search{display:none!important}
 .pull-luffy{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;pointer-events:none;opacity:0;overflow:hidden;filter:none}
 .pull-luffy.active{opacity:1}
-.pull-luffy .rubber-arm-art{position:absolute;top:clamp(76px,22vw,122px);left:50%;width:min(76vw,410px);height:min(78vh,780px);object-fit:contain;transform:translateX(-50%) scaleY(var(--arm-progress,0));transform-origin:top center;clip-path:none;mix-blend-mode:screen;filter:drop-shadow(0 9px 13px #0008)}
+.pull-luffy .rubber-arm-art{position:absolute;top:clamp(76px,22vw,122px);left:50%;width:min(76vw,410px);height:min(78vh,780px);object-fit:contain;transform:translateX(-50%) scaleY(var(--arm-progress,0));transform-origin:top center;clip-path:none;mix-blend-mode:normal;background:transparent;filter:drop-shadow(0 9px 13px #0008)}
 .pull-luffy .comic{position:absolute;right:5%;top:clamp(125px,36vw,225px);font-size:clamp(25px,8vw,48px);font-weight:1000;font-style:italic;line-height:.95;color:#fff;text-align:center;text-shadow:3px 3px #000,-3px -3px #000,0 0 12px #f22;transform:rotate(7deg);opacity:0;background:#111;padding:14px 12px;border:4px solid #fff;border-radius:48% 42% 38% 30%}
 .pull-luffy.ready .comic{opacity:1}
 .pull-luffy .release-skull{position:absolute;left:50%;bottom:calc(16% + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:clamp(44px,13vw,68px);opacity:0;filter:drop-shadow(0 0 12px #f33)}
 .pull-luffy.ready .release-skull{opacity:1}
-.pull-luffy .pull-label{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:clamp(17px,5vw,25px);font-weight:1000;font-style:italic;letter-spacing:.5px;color:#fff;text-align:center;text-shadow:0 0 12px #f33;background:#080b13ef;padding:9px 15px;border-bottom:3px solid #ff3d50}
+
 @media(min-width:520px){.pull-luffy .rubber-arm-art{width:min(55vw,410px);top:120px}}
 
 .sound-toggle{position:absolute;right:13px;top:15px;width:46px;height:46px;border:2px solid #d5d9e3;border-radius:50%;background:#090c13e8;color:#fff;font-size:23px;display:grid;place-items:center;box-shadow:0 3px 12px #0008;z-index:5;touch-action:manipulation}
 .sound-toggle.muted{filter:grayscale(1);opacity:.72}
 .pull-luffy .rubber-arm-art{will-change:clip-path;transition:clip-path .04s linear}
 .pull-luffy .comic{transition:opacity .15s}
+
+/* Compact release cue: transparent, like the supplied mockup, never a dark panel */
+.pull-luffy .pull-label{
+ position:absolute!important;left:50%!important;top:auto!important;bottom:calc(14% + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;white-space:nowrap!important;width:max-content!important;max-width:92vw;
+ background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;
+ color:#fff!important;font-size:clamp(13px,4.4vw,20px)!important;font-weight:950!important;font-style:italic;
+ letter-spacing:.25px!important;text-align:center;text-shadow:0 0 7px #f33,0 2px 4px #000!important;
+ box-shadow:none!important;z-index:10!important;
+}
+.pull-luffy .pull-label{opacity:0!important;transition:opacity .15s}\n.pull-luffy.ready .pull-label{opacity:1!important}\n.pull-luffy .release-skull{display:none!important}\n.pull-luffy .pull-label:before{
+ content:"⟳";display:inline-block;margin-right:7px;color:#ff3b4e;font-size:1.55em;line-height:.7;
+ text-shadow:0 0 10px #f33;vertical-align:-.08em;
+}
+.pull-luffy.ready .pull-label{color:#fff!important;border:0!important}
+.pull-luffy .rubber-arm-art{mix-blend-mode:normal!important;background:transparent!important}
 </style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
-<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt="">\n<div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-skull">☠️</div><div class="pull-label" id="pullLabel">☠ RILASCIA PER AGGIORNARE</div></div><main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
+<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt="">\n<div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-skull">☠️</div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
 <nav class="tabs filter-tabs"><button class="tab active" data-filter="all">I MIEI ANIME</button><button class="tab" data-filter="progress">IN CORSO</button><button class="tab" data-filter="completed">COMPLETATI</button><button class="tab" data-filter="favorites">PREFERITI</button></nav>
 <div class="collection-tools"><input id="search" class="search" placeholder="⌕ Cerca nella collezione..." aria-label="Cerca titoli"><select class="category-select" id="categorySelect" aria-label="Categoria"><option>Anime</option><option>Serie Tv</option></select></div>
 <div class="head"><h3 id="heading">I tuoi anime</h3><small id="count">0 titoli</small></div><section id="list" class="list"></section>
@@ -171,7 +187,7 @@ draw();
    wrap.style.setProperty('--reveal',reveal+'%');
    wrap.classList.toggle('active',pull>8);
    wrap.classList.toggle('ready',pull>=trigger);
-   label.textContent=pull>=trigger?'☠ RILASCIA PER AGGIORNARE':'GOMU GOMU…';
+   label.textContent=pull>=trigger?'RILASCIA PER AGGIORNARE':'GOMU GOMU…';
  }
  document.addEventListener('touchstart',e=>{
    const atTop=(window.scrollY<=3 || document.documentElement.scrollTop<=3 || document.body.scrollTop<=3);
@@ -192,7 +208,7 @@ draw();
  document.addEventListener('touchend',()=>{
    if(!tracking)return;tracking=false;
    if(pull>=trigger&&!refreshing){
-     refreshing=true;label.textContent='☠ RILASCIA PER AGGIORNARE';wrap.classList.add('ready');
+     refreshing=true;label.textContent='RILASCIA PER AGGIORNARE';wrap.classList.add('ready');
      speak(()=>setTimeout(()=>location.reload(),350));
    }else{
      wrap.classList.remove('active','ready');

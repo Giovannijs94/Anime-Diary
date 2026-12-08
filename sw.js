@@ -1,4 +1,4 @@
-const CACHE="anime-diary-overlay-fixed-v14";
+const CACHE="anime-diary-clean-overlay-v15";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png"];
 
 self.addEventListener("install", event => {
