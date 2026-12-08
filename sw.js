@@ -1,5 +1,5 @@
-const CACHE="anime-diary-audio-fixed-v23";
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
+const CACHE="anime-diary-hxh-logo-v24";
+const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

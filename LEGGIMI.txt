@@ -3,3 +3,5 @@ Sostituisci i file del repository GitHub Pages con tutti i file contenuti nello 
 Mantieni index.html nella root del repository.
 Questa versione mantiene la chiave localStorage originale per non cancellare la collezione.
 Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il pull; pugno/manica rossa e fumo; audio giapponese Gomu Gomu no al rilascio, con ricarica ritardata fino alla fine della voce.
+
+Versione 24: nuovo logo Hunter × Hunter (Gon) per icona PWA, icona Home iPhone e simbolo in testata. Cache aggiornata.
