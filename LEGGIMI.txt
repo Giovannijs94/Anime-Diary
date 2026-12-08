@@ -1,13 +1,14 @@
-ANIME DIARY - AGGIORNAMENTO PULL REFRESH LUFFY
-Sostituisci i file del repository GitHub Pages con tutti i file contenuti nello ZIP.
-Mantieni index.html nella root del repository.
-Questa versione mantiene la chiave localStorage originale per non cancellare la collezione.
-Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il pull; pugno/manica rossa e fumo; audio giapponese Gomu Gomu no al rilascio, con ricarica ritardata fino alla fine della voce.
+ANIME DIARY · V36
 
-Versione 24: nuovo logo Hunter × Hunter (Gon) per icona PWA, icona Home iPhone e simbolo in testata. Cache aggiornata.
+Nuove funzioni:
+- Continua la visione: riprendi dalla Home e aggiungi rapidamente un episodio con +1.
+- Profilo Saiyan personalizzabile: nome e personaggio scelto.
+- Trofei e trasformazioni progressivi: Normale, Kaioken, Super Saiyan, Super Saiyan 2/3, God, Blue, Ultra Istinto, Gohan Beast e Saiyan Leggendario. Si calcolano dai progressi già salvati.
+- Schede anime più informative: studio principale, stato, durata, origine, anno, formato, generi e trama.
+- Trailer YouTube incorporato quando AniList fornisce un ID valido; altrimenti il riquadro non appare.
+- Cache PWA aggiornata alla V36.
 
-Versione V26: titoli ricerca AniList preferisce inglese/romaji al titolo nativo; schede episodi e comandi preferito/modifica riorganizzati per evitare sovrapposizioni; cache aggiornata.
+INSTALLAZIONE
+Estrai lo ZIP e sostituisci i file del repository GitHub Pages mantenendo tutti i file inclusi. Commit e attendi il completamento della pubblicazione.
 
-
-VERSIONE V28 - CATEGORIE / DISCOVER
-La scheda Scopri è stata rinominata Categorie e ora mostra anime in tendenza e catalogo per generi, con copertine, trame e scheda dettaglio al tocco. Dati pubblici da AniList GraphQL; serve connessione internet. La collezione locale e la chiave localStorage restano invariate.
+La collezione resta nella memoria locale Safari sotto la chiave otaku-diary-mobile-v2. Non cancellare i dati del sito. Come sempre, esporta periodicamente un backup da Impostazioni.
