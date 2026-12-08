@@ -1,5 +1,5 @@
-const CACHE="anime-diary-mockup-exact-v8";
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
+const CACHE="anime-diary-mockup-exact-v9";
+const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

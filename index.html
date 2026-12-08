@@ -38,22 +38,24 @@ body{background:#080b12;color:#f7f7fa}.app{max-width:520px;padding:env(safe-area
 .collection-tools{display:flex;align-items:center;gap:8px;margin:0 14px 12px}.collection-tools .search{margin:0;padding:10px 12px;border-radius:22px;background:#10131c;border-color:#252a35;flex:1;min-width:0}.category-select{background:#121722;color:#ddd;border:1px solid #343b49;border-radius:9px;padding:10px 7px;font-size:11px;max-width:100px}
 .head{margin:0 16px 10px}.head h3{font-size:15px}.list{padding:0 13px;gap:9px}.card{grid-template-columns:78px 1fr;gap:10px;padding:7px;background:linear-gradient(110deg,#141923,#10131b);border:1px solid #272d39;border-radius:14px;box-shadow:0 5px 13px #0005;min-height:110px}.poster{width:78px;height:90px;border-radius:10px;background:#202632;align-self:center}.poster:after{display:none}.cover-thumb{width:78px;height:90px;border-radius:10px}.name{font-size:16px;padding-right:28px;line-height:1.35}.meta{display:none}.meter{height:9px;border-radius:12px;background:#333744;margin:10px 0 6px}.fill{background:#f13d4c;border-radius:12px}.bottom{gap:5px}.ep{font-size:12px;color:#e3e5ed;text-align:right}.btn{height:26px;min-width:26px;border-radius:50%;background:#171d29;border-color:#414958;font-size:14px}.heart{position:absolute;right:9px;bottom:10px;border:0;background:transparent;color:#f5f5fa;font-size:23px;line-height:1;padding:0}.heart.fav{color:#ff4352}.dots{right:7px;top:5px;font-size:16px}.done{background:transparent;color:#ff5660;font-size:9px}.fab{left:auto;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;width:64px;height:64px;border-radius:50%;padding:0;font-size:37px;line-height:1;background:#e52d3b;border:2px solid #ff5964;box-shadow:0 5px 22px #f02d3b55}.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));padding:8px 8px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;background:#090c13;border-top:1px solid #323846}.bottom-nav button{flex:1;border:0;background:transparent;color:#c7c9d2;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}.bottom-nav button .nav-icon{font-size:23px;line-height:1}.bottom-nav button.active{color:#ff3948}.foot{display:none}
 .pull-luffy{width:100%;height:0;left:0;transform:none;filter:none}.pull-luffy .luffy-head{top:0;left:calc(50% - 49px);width:98px;height:76px}.pull-luffy .arm{left:calc(50% - 12px);width:25px;border-radius:15px;background:linear-gradient(90deg,#d99a68,#ffd2a2 45%,#e6a16b);border-color:#79422e}.pull-luffy .cuff{left:calc(50% - 21px);width:43px;background:repeating-linear-gradient(90deg,#e83d49 0 8px,#b91f31 8px 11px)}.pull-luffy .fist{left:calc(50% - 29px);width:58px;height:51px}.pull-luffy .pull-label{top:calc(var(--stretch,0px) + 64px);background:#090c13ef;color:#fff;border:0;border-radius:0;font-size:12px;letter-spacing:.7px;text-shadow:0 0 8px #f33}.pull-luffy.ready .pull-label{color:#fff}.pull-luffy .release-skull{position:absolute;top:calc(var(--stretch,0px) + 103px);left:50%;transform:translateX(-50%);font-size:36px;opacity:0;filter:drop-shadow(0 0 9px #f33)}.pull-luffy.ready .release-skull{opacity:1}.pull-luffy .comic{position:absolute;top:calc(var(--stretch,0px) + 72px);left:calc(50% + 28px);font-size:clamp(20px,7vw,32px);font-weight:1000;font-style:italic;line-height:.95;color:white;text-shadow:2px 2px #050505,-2px -2px #050505,0 0 8px #f22;transform:rotate(8deg);opacity:0}.pull-luffy.ready .comic{opacity:1}@media(min-width:520px){.mock-header{height:156px}}
+
+/* Refined mockup-matched Luffy stretch sequence */
+.mock-header{background-position:center;background-size:cover}
+.mock-search{display:none!important}
+.pull-luffy{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;overflow:hidden;filter:none}
+.pull-luffy.active{opacity:1}
+.pull-luffy .rubber-arm-art{position:absolute;top:clamp(78px,24vw,128px);left:50%;width:min(76vw,410px);height:min(78vh,780px);object-fit:fill;transform:translateX(-50%);transform-origin:top center;clip-path:inset(0 0 calc(100% - var(--reveal,0%)) 0);filter:drop-shadow(0 9px 13px #0008)}
+.pull-luffy .comic{position:absolute;right:5%;top:clamp(125px,36vw,225px);font-size:clamp(25px,8vw,48px);font-weight:1000;font-style:italic;line-height:.95;color:#fff;text-align:center;text-shadow:3px 3px #000,-3px -3px #000,0 0 12px #f22;transform:rotate(7deg);opacity:0;background:#111;padding:14px 12px;border:4px solid #fff;border-radius:48% 42% 38% 30%}
+.pull-luffy.ready .comic{opacity:1}
+.pull-luffy .release-skull{position:absolute;left:50%;bottom:calc(16% + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:clamp(44px,13vw,68px);opacity:0;filter:drop-shadow(0 0 12px #f33)}
+.pull-luffy.ready .release-skull{opacity:1}
+.pull-luffy .pull-label{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:clamp(17px,5vw,25px);font-weight:1000;font-style:italic;letter-spacing:.5px;color:#fff;text-align:center;text-shadow:0 0 12px #f33;background:#080b13ef;padding:9px 15px;border-bottom:3px solid #ff3d50}
+@media(min-width:520px){.pull-luffy .rubber-arm-art{width:min(55vw,410px);top:120px}}
 </style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
-<svg class="luffy-head" viewBox="0 0 100 74" role="presentation">
- <ellipse cx="50" cy="48" rx="31" ry="25" fill="#f2b17e" stroke="#54241d" stroke-width="3"/>
- <path d="M20 43 Q15 15 43 12 Q70 6 80 36 L74 47 67 27 57 20 48 32 37 25 29 47Z" fill="#1b1514" stroke="#0a0909" stroke-width="3"/>
- <path d="M21 31 Q47 20 79 31 L88 17 Q55 -2 17 18Z" fill="#e7b64c" stroke="#5b3b13" stroke-width="3"/>
- <path d="M12 19 Q51 3 91 19 L88 27 Q51 12 14 27Z" fill="#f7d36b" stroke="#5b3b13" stroke-width="3"/>
- <path d="M33 42 L42 44 M58 44 L67 42" stroke="#241414" stroke-width="4" stroke-linecap="round"/>
- <path d="M37 57 Q51 65 64 56" fill="none" stroke="#7d2420" stroke-width="3" stroke-linecap="round"/>
- <path d="M48 43 L49 51" stroke="#7d2420" stroke-width="2"/>
- <path d="M18 45 L26 53 M76 45 L69 53" stroke="#a34536" stroke-width="3"/>
-</svg>
-<div class="arm"></div><div class="cuff"></div><div class="fist"></div>
-<div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-skull">☠️</div><div class="pull-label" id="pullLabel">☠ RILASCIA PER AGGIORNARE</div></div><main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button class="mock-search" id="mockSearch" aria-label="Cerca">⌕</button></header>
+<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt="">\n<div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-skull">☠️</div><div class="pull-label" id="pullLabel">☠ RILASCIA PER AGGIORNARE</div></div><main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"></header>
 <nav class="tabs filter-tabs"><button class="tab active" data-filter="all">I MIEI ANIME</button><button class="tab" data-filter="progress">IN CORSO</button><button class="tab" data-filter="completed">COMPLETATI</button><button class="tab" data-filter="favorites">PREFERITI</button></nav>
-<div class="collection-tools"><input id="search" class="search" placeholder="⌕ Cerca nella collezione..." aria-label="Cerca titoli"><select class="category-select" id="categorySelect" aria-label="Categoria"><option>Anime</option><option>Serie Tv</option></select></div><input id="search" class="search" placeholder="⌕  Cerca nella tua collezione..." aria-label="Cerca titoli">
+<div class="collection-tools"><input id="search" class="search" placeholder="⌕ Cerca nella collezione..." aria-label="Cerca titoli"><select class="category-select" id="categorySelect" aria-label="Categoria"><option>Anime</option><option>Serie Tv</option></select></div>
 <div class="head"><h3 id="heading">I tuoi anime</h3><small id="count">0 titoli</small></div><section id="list" class="list"></section>
 <div class="foot">◆ Progressi salvati su questo dispositivo ◆</div>
 </main><button class="fab" id="add" aria-label="Aggiungi titolo">＋</button><nav class="bottom-nav"><button class="active" data-nav="home"><span class="nav-icon">⌂</span>Home</button><button data-nav="stats"><span class="nav-icon">▥</span>Statistiche</button><button data-nav="discover"><span class="nav-icon">◉</span>Scopri</button><button data-nav="settings"><span class="nav-icon">⚙</span>Impostazioni</button></nav>
@@ -82,7 +84,7 @@ function draw(){
 function close(){el('overlay').classList.remove('open')}
 function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;el('formTitle').textContent=x?'Modifica titolo ✦':`Aggiungi ${category==='Anime'?'un anime':'una serie Tv'} ✧`;el('name').value=x?x.name:'';el('selectedCover').value=x?x.cover||'':'';el('onlineSearch').style.display=category==='Anime'?'block':'none';el('onlineResults').innerHTML='';el('onlineStatus').textContent=x&&x.cover?'Copertina già selezionata':'Scrivi almeno 2 lettere';el('totalEp').value=x&&x.total?x.total:'';el('totalEpField').style.display=category==='Anime'?'none':'block';el('seen').value=x?x.seen:0;el('delete').style.display=x?'block':'none';el('overlay').classList.add('open');}
 document.querySelectorAll('.filter-tabs .tab').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t===b));draw()}));
-el('categorySelect').addEventListener('change',e=>{category=e.target.value;draw()});el('mockSearch').addEventListener('click',()=>el('search').focus());
+el('categorySelect').addEventListener('change',e=>{category=e.target.value;draw()});if(el('mockSearch'))el('mockSearch').addEventListener('click',()=>el('search').focus());
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.bottom-nav button').forEach(t=>t.classList.toggle('active',t===b));if(b.dataset.nav==='home'){activeFilter='all';document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.filter==='all'));draw();window.scrollTo({top:0,behavior:'smooth'});}else if(b.dataset.nav==='stats'){alert('Titoli: '+items.length+'\nEpisodi visti: '+items.reduce((s,x)=>s+(Number(x.seen)||0),0)+'\nCompletati: '+items.filter(x=>x.total&&x.seen>=x.total).length);}else if(b.dataset.nav==='discover'){openForm();}else if(b.dataset.nav==='settings'){const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime-diary-backup.json';a.click();URL.revokeObjectURL(url);}}));
 el('search').addEventListener('input',draw);el('add').addEventListener('click',()=>openForm());el('cancel').addEventListener('click',close);el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))close()});
 el('list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const card=b.closest('[data-id]'),id=card&&card.dataset.id,x=items.find(a=>a.id===id);if(!x)return;switch(b.dataset.action){case'favorite':x.favorite=!x.favorite;save();break;case'plus':x.seen++;if(x.total)x.seen=Math.min(x.seen,x.total);save();break;case'minus':x.seen=Math.max(0,x.seen-1);save();break;case'edit':openForm(id);break;}});
@@ -124,23 +126,24 @@ draw();
  const wrap=document.getElementById('pullLuffy'),label=document.getElementById('pullLabel');
  if(!wrap)return;
  let startY=0,pull=0,tracking=false,refreshing=false,voicePlayed=false;
- function sayGomu(){
+ function sayGomu(onDone){
    if(voicePlayed)return;voicePlayed=true;
+   let finished=false;const done=()=>{if(finished)return;finished=true;if(onDone)onDone();};
    try{
-     if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return;
+     if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){setTimeout(done,1800);return;}
      window.speechSynthesis.cancel();
      const utterance=new SpeechSynthesisUtterance('ゴムゴムのー！');
-     utterance.lang='ja-JP';utterance.rate=0.88;utterance.pitch=1.12;utterance.volume=0.95;
-     const voices=window.speechSynthesis.getVoices();
-     const japanese=voices.find(v=>/^ja(-|_)/i.test(v.lang));
-     if(japanese)utterance.voice=japanese;
-     window.speechSynthesis.speak(utterance);
-   }catch(e){}
+     utterance.lang='ja-JP';utterance.rate=0.82;utterance.pitch=1.08;utterance.volume=1;
+     const chooseVoice=()=>{const vs=window.speechSynthesis.getVoices();const jp=vs.find(v=>/^ja(-|_)/i.test(v.lang));if(jp)utterance.voice=jp;};
+     chooseVoice();window.speechSynthesis.addEventListener?.('voiceschanged',chooseVoice,{once:true});
+     utterance.onend=done;utterance.onerror=()=>setTimeout(done,900);
+     window.speechSynthesis.speak(utterance);setTimeout(done,3200);
+   }catch(e){setTimeout(done,1800);}
  }
  const maxPull=155,trigger=92;
  function show(value){
    pull=Math.max(0,Math.min(maxPull,value));
-   wrap.style.setProperty('--stretch',Math.max(0,pull-18)+'px');
+   wrap.style.setProperty('--stretch',Math.max(0,pull-18)+'px');wrap.style.setProperty('--reveal',Math.min(100,Math.max(0,(pull/trigger)*100))+'%');
    wrap.classList.toggle('active',pull>8);
    wrap.classList.toggle('ready',pull>=trigger);
    label.textContent=pull>=trigger?'☠ RILASCIA PER AGGIORNARE':'GOMU GOMU…';
@@ -156,7 +159,7 @@ draw();
  },{passive:false});
  document.addEventListener('touchend',()=>{
    if(!tracking)return;tracking=false;
-   if(pull>=trigger&&!refreshing){refreshing=true;sayGomu();label.textContent='☠ RILASCIA PER AGGIORNARE';wrap.classList.add('ready');setTimeout(()=>location.reload(),420);}
+   if(pull>=trigger&&!refreshing){refreshing=true;label.textContent='☠ RILASCIA PER AGGIORNARE';wrap.classList.add('ready');sayGomu(()=>{setTimeout(()=>location.reload(),180);});}
    else{wrap.classList.remove('active','ready');wrap.style.setProperty('--stretch','0px');}voicePlayed=false;
  },{passive:true});
  document.addEventListener('touchcancel',()=>{tracking=false;wrap.classList.remove('active','ready');wrap.style.setProperty('--stretch','0px');},{passive:true});

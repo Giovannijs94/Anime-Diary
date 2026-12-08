@@ -1,8 +1,5 @@
-ANIME DIARY — aggiornamento copertine online
-
-1. Estrai tutti i file dello ZIP.
-2. Carica e sostituisci i file nella root del repository GitHub Pages.
-3. Apri il sito pubblicato e aggiorna la pagina.
-4. Nell'app: Aggiungi un anime, scrivi almeno 2 lettere e scegli il risultato AniList per aggiungere la copertina catalogata e gli episodi totali.
-
-La ricerca richiede una connessione internet. I titoli e i progressi restano salvati nel browser sul dispositivo. I dati e le copertine dei risultati provengono dal catalogo AniList API.
+ANIME DIARY - AGGIORNAMENTO PULL REFRESH LUFFY
+Sostituisci i file del repository GitHub Pages con tutti i file contenuti nello ZIP.
+Mantieni index.html nella root del repository.
+Questa versione mantiene la chiave localStorage originale per non cancellare la collezione.
+Modifiche: banner senza lente; braccio illustrato lungo che si rivela durante il pull; pugno/manica rossa e fumo; audio giapponese Gomu Gomu no al rilascio, con ricarica ritardata fino alla fine della voce.
