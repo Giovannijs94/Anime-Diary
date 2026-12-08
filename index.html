@@ -611,16 +611,42 @@ function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.na
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
 function safeDescription(d){return String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?i>/gi,'').replace(/<\/?b>/gi,'').replace(/<\/?em>/gi,'').replace(/<\/?strong>/gi,'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim()}
 async function translatePlotToItalian(text){
- const clean=safeDescription(text);if(!clean)return 'Trama in italiano non disponibile.';
+ const clean=safeDescription(text);
+ if(!clean)return 'Trama in italiano non disponibile.';
+ const chunks=clean.match(/[\s\S]{1,1400}/g)||[clean];
+ // Due endpoint Google, con fallback alternativo se il primo servizio fallisce.
+ for(const host of ['translate.googleapis.com','translate.google.com']){
+  try{
+   const translated=[];
+   for(const chunk of chunks){
+    const url='https://'+host+'/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q='+encodeURIComponent(chunk);
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('Google translate unavailable');
+    const data=await response.json();
+    const part=(data[0]||[]).map(row=>row[0]||'').join('').trim();
+    if(!part)throw new Error('Empty translation');
+    translated.push(part);
+   }
+   const result=translated.join(' ').trim();
+   if(result)return result;
+  }catch(e){/* tenta il provider successivo */}
+ }
  try{
-  const chunks=clean.match(/[\s\S]{1,4200}/g)||[clean],translated=[];
+  // Fallback MyMemory; le trame AniList sono generalmente in inglese.
+  const fallback=[];
   for(const chunk of chunks){
-   const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q='+encodeURIComponent(chunk);
-   const response=await fetch(url);if(!response.ok)throw new Error('translation unavailable');
-   const data=await response.json();translated.push((data[0]||[]).map(row=>row[0]||'').join(''));
+   const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(chunk)+'&langpair=en|it';
+   const response=await fetch(url);
+   if(!response.ok)throw new Error('Fallback translation unavailable');
+   const data=await response.json();
+   const part=String(data.responseData?.translatedText||'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim();
+   if(!part||Number(data.responseStatus)>=400)throw new Error('Fallback returned no translation');
+   fallback.push(part);
   }
-  return translated.join('').trim()||'Trama in italiano non disponibile.';
- }catch(e){return 'La trama in italiano non è momentaneamente disponibile. Riprova tra poco.';}
+  return fallback.join(' ').trim()||'Trama in italiano non disponibile.';
+ }catch(e){
+  return 'Traduzione non disponibile in questo momento. Controlla la connessione e riapri la scheda.';
+ }
 }
 function animeCard(a){const title=discoveryTitle(a),cover=discoveryCover(a);return `<button class="discover-anime" type="button" data-anime-detail="${a.id}">${cover?`<img src="${escape(cover)}" alt="Copertina ${escape(title)}" loading="lazy">`:'<div class="discover-loading">Copertina</div>'}${a.averageScore?`<span class="discover-score">★ ${a.averageScore}%</span>`:''}<span class="discover-card-title">${escape(title)}</span></button>`}
 async function loadTrending(){
@@ -640,7 +666,7 @@ async function loadGenre(genre,append=false){
 }
 async function showAnimeDetail(id){
  const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Apro la scheda anime…</div>';
- try{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${discoveryFields}siteUrl}}`,{id:Number(id)});const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);const studio=a.studios?.nodes?.[0]?.name||'Non disponibile',statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'},formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};const trailer=a.trailer?.site?.toLowerCase()==='youtube'&&/^[a-zA-Z0-9_-]{6,}$/.test(a.trailer.id||'')?`<section class="anime-trailer"><h3>▶ Trailer ufficiale / disponibile</h3><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.trailer.id)}" title="Trailer ${escape(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>`:'';modal.innerHTML=`<div class="anime-detail-hero">${cover?`<img src="${escape(cover)}" alt="Copertina">`:''}<div><h2 class="anime-detail-title">${escape(title)}</h2><div class="anime-detail-meta">${a.format?escape(formatMap[a.format]||a.format.replaceAll('_',' '))+' · ':''}${a.episodes?escape(a.episodes)+' episodi · ':''}${a.seasonYear||a.startDate?.year||''}${a.averageScore?' · ★ '+a.averageScore+'%':''}<br>Popolarità ${Number(a.popularity||0).toLocaleString('it-IT')}</div></div></div><div class="detail-extra"><div><b>Studio principale</b><span>${escape(studio)}</span></div><div><b>Stato</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata episodio</b><span>${a.duration?escape(a.duration)+' min':'Non indicata'}</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div></div><div class="anime-detail-genres">${(a.genres||[]).map(g=>`<span>${escape(g)}</span>`).join('')}</div>${trailer}<h3 style="font-size:calc(14px * var(--text-scale, 1));margin:12px 0 7px">La trama</h3><div class="anime-detail-description" id="detailItalianPlot">Sto traducendo la trama in italiano…</div>${a.siteUrl?`<a href="${escape(a.siteUrl)}" target="_blank" rel="noopener" style="display:block;color:#ff7b8c;font-size:calc(11px * var(--text-scale, 1));margin-top:10px">Apri la pagina AniList ↗</a>`:''}<button class="anime-detail-close" type="button" id="closeAnimeDetail">Chiudi scheda</button>`;const plotBox=el('detailItalianPlot');translatePlotToItalian(a.description).then(it=>{if(plotBox&&back.style.display==='flex')plotBox.textContent=it;});el('closeAnimeDetail').onclick=()=>back.style.display='none';}
+ try{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${discoveryFields}siteUrl}}`,{id:Number(id)});const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);const studio=a.studios?.nodes?.[0]?.name||'Non disponibile',statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'},formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};const trailer=a.trailer?.site?.toLowerCase()==='youtube'&&/^[a-zA-Z0-9_-]{6,}$/.test(a.trailer.id||'')?`<section class="anime-trailer"><h3>▶ Trailer ufficiale / disponibile</h3><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.trailer.id)}" title="Trailer ${escape(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></section>`:'';modal.innerHTML=`<div class="anime-detail-hero">${cover?`<img src="${escape(cover)}" alt="Copertina">`:''}<div><h2 class="anime-detail-title">${escape(title)}</h2><div class="anime-detail-meta">${a.format?escape(formatMap[a.format]||a.format.replaceAll('_',' '))+' · ':''}${a.episodes?escape(a.episodes)+' episodi · ':''}${a.seasonYear||a.startDate?.year||''}${a.averageScore?' · ★ '+a.averageScore+'%':''}<br>Popolarità ${Number(a.popularity||0).toLocaleString('it-IT')}</div></div></div><div class="detail-extra"><div><b>Studio principale</b><span>${escape(studio)}</span></div><div><b>Stato</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata episodio</b><span>${a.duration?escape(a.duration)+' min':'Non indicata'}</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div></div><div class="anime-detail-genres">${(a.genres||[]).map(g=>`<span>${escape(g)}</span>`).join('')}</div>${trailer}<h3 style="font-size:calc(14px * var(--text-scale, 1));margin:12px 0 7px">La trama</h3><div class="anime-detail-description" id="detailItalianPlot">Sto traducendo la trama in italiano…</div><button class="anime-detail-close" type="button" id="closeAnimeDetail">Chiudi scheda</button>`;const plotBox=el('detailItalianPlot');translatePlotToItalian(a.description).then(it=>{if(plotBox&&back.style.display==='flex')plotBox.textContent=it;});el('closeAnimeDetail').onclick=()=>back.style.display='none';}
  catch(e){modal.innerHTML=`<div class="discover-error">${escape(e.message)}</div><button class="anime-detail-close" id="closeAnimeDetail">Chiudi</button>`;el('closeAnimeDetail').onclick=()=>back.style.display='none';}
 }
 el('genreGrid').addEventListener('click',e=>{const b=e.target.closest('[data-genre]');if(!b)return;document.querySelectorAll('.genre-chip').forEach(x=>x.classList.toggle('active',x===b));loadGenre(b.dataset.genre);});
