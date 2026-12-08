@@ -222,9 +222,40 @@ body.modal-open .overlay{z-index:10020!important}
 .pull-luffy .refresh-ring,
 .pull-luffy .release-emblem:after{display:none!important;content:none!important;animation:none!important}
 .pull-luffy .release-emblem img{z-index:3!important}
+
+/* V22 — pull gesture and illustration are one continuous interaction */
+.pull-luffy{transition:none!important;background:transparent!important;}
+.pull-luffy.active{background:rgba(5,8,15,.48)!important;}
+.pull-luffy .rubber-arm-art{
+  top:5.5vh!important;left:50%!important;
+  width:46vw!important;max-width:245px!important;
+  height:68vh!important;max-height:650px!important;
+  object-fit:contain!important;object-position:top center!important;
+  transform:translateX(-50%)!important;transform-origin:top center!important;
+  clip-path:inset(0 0 calc(100% - var(--reveal,0%)) 0)!important;
+  -webkit-clip-path:inset(0 0 calc(100% - var(--reveal,0%)) 0)!important;
+  filter:none!important;mix-blend-mode:normal!important;background:transparent!important;
+  transition:none!important;will-change:clip-path!important;
+}
+/* No detached black panel: the arm image itself is transparent and remains undistorted. */
+.pull-luffy .comic{top:12vh!important;right:3vw!important;width:36vw!important;max-width:145px!important;min-width:0!important;}
+.pull-luffy .release-emblem{top:64vh!important;width:52px!important;height:52px!important;}
+.pull-luffy .pull-label{top:73vh!important;width:88vw!important;max-width:350px!important;opacity:0!important;transition:none!important;}
+.pull-luffy.ready .pull-label{opacity:1!important;}
+.pull-luffy .release-emblem{opacity:0!important;}
+.pull-luffy.ready .release-emblem{opacity:1!important;}
+/* Touch release/cancel must hide the whole overlay in the same frame. */
+.pull-luffy:not(.active){visibility:hidden!important;opacity:0!important;}
+.pull-luffy.active{visibility:visible!important;opacity:1!important;}
+@media(max-height:700px){
+ .pull-luffy .rubber-arm-art{height:65vh!important;}
+ .pull-luffy .release-emblem{top:62vh!important;}
+ .pull-luffy .pull-label{top:72vh!important;}
+}
 </style></head>
 <body><div class="pull-luffy" id="pullLuffy" aria-hidden="true">
-<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
+<img class="rubber-arm-art" id="rubberArmArt" src="luffy-rubber-arm.png" alt=""><div class="comic">GOMU<br>GOMU<br><span style="color:#ff3347">NO!</span></div><div class="release-emblem" aria-hidden="true"><img src="strawhat-skull.png" alt=""></div><div class="pull-label" id="pullLabel">RILASCIA PER AGGIORNARE</div></div><audio id="luffyOriginalAudio" src="luffy-gomu-gomu-no-original.mp3" preload="auto"></audio>
+<main class="app"><header class="mock-header" aria-label="Anime Diary con Luffy"><button type="button" class="sound-toggle" id="soundToggle" aria-label="Attiva o prova audio" title="Tocca per provare l’audio">🔊</button></header>
 <nav class="tabs filter-tabs"><button class="tab active" data-filter="all">I MIEI ANIME</button><button class="tab" data-filter="progress">IN CORSO</button><button class="tab" data-filter="completed">COMPLETATI</button><button class="tab" data-filter="favorites">PREFERITI</button></nav>
 <div class="collection-tools"><input id="search" class="search" placeholder="⌕ Cerca nella collezione..." aria-label="Cerca titoli"><select class="category-select" id="categorySelect" aria-label="Categoria"><option>Anime</option><option>Serie Tv</option></select></div>
 <div class="head"><h3 id="heading">I tuoi anime</h3><small id="count">0 titoli</small></div><section id="list" class="list"></section>
@@ -298,40 +329,32 @@ draw();
  const soundButton=document.getElementById('soundToggle');
  if(!wrap)return;
  let startY=0,pull=0,tracking=false,refreshing=false,soundEnabled=true,previewBusy=false;
- const phrase='ゴムゴムのー！';
- function speak(done,preview=false){
-   if(!soundEnabled && !preview){done&&done();return;}
-   if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){
-     if(preview) alert('La sintesi vocale non è disponibile in questo browser.');
-     done&&done();return;
-   }
+ const originalAudio=document.getElementById('luffyOriginalAudio');
+ function playOriginal(done,preview=false){
+   if(!soundEnabled&&!preview){done&&done();return;}
+   if(!originalAudio){done&&done();return;}
    try{
-     window.speechSynthesis.cancel();
-     const u=new SpeechSynthesisUtterance(phrase);
-     u.lang='ja-JP';u.rate=.82;u.pitch=1.08;u.volume=1;
-     const voices=window.speechSynthesis.getVoices();
-     const jp=voices.find(v=>/^ja(-|_)/i.test(v.lang));
-     if(jp)u.voice=jp;
-     let finished=false;
-     const finish=()=>{if(finished)return;finished=true;done&&done();};
-     u.onend=finish;u.onerror=finish;
-     window.speechSynthesis.speak(u);
+     originalAudio.pause();originalAudio.currentTime=0;
+     let completed=false;
+     const finish=()=>{if(completed)return;completed=true;originalAudio.removeEventListener('ended',finish);originalAudio.removeEventListener('error',finish);done&&done();};
+     originalAudio.addEventListener('ended',finish,{once:true});
+     originalAudio.addEventListener('error',finish,{once:true});
+     const p=originalAudio.play();if(p&&typeof p.catch==='function')p.catch(finish);
      setTimeout(finish,2600);
    }catch(err){done&&done();}
  }
  if(soundButton){
    soundButton.addEventListener('click',()=>{
-     // Tapping the speaker plays a preview and unlocks speech on iOS Safari.
      soundEnabled=true;soundButton.classList.remove('muted');soundButton.textContent='🔊';
-     soundButton.setAttribute('aria-label','Audio attivo: tocca per ascoltare la frase giapponese');
-     previewBusy=true;speak(()=>{previewBusy=false;},true);
+     soundButton.setAttribute('aria-label','Audio originale di Luffy: tocca per ascoltare');
+     previewBusy=true;playOriginal(()=>{previewBusy=false;},true);
    });
    soundButton.addEventListener('contextmenu',e=>e.preventDefault());
  }
- const maxPull=300,trigger=225;
+ const maxPull=260,trigger=220;
  function show(value){
    pull=Math.max(0,Math.min(maxPull,value));
-   const reveal=Math.min(100,Math.max(0,((pull-12)/(trigger-12))*100));
+   const reveal=Math.min(100,Math.max(0,(pull/trigger)*100));
    wrap.style.setProperty('--stretch',Math.max(0,pull-18)+'px');
    wrap.style.setProperty('--arm-progress',Math.min(1,Math.max(0,pull/trigger)).toFixed(3));
    wrap.style.setProperty('--reveal',reveal+'%');
@@ -350,7 +373,7 @@ draw();
    if(!tracking||e.touches.length!==1)return;
    const delta=e.touches[0].clientY-startY;
    if(delta>0){
-     show(Math.min(maxPull,delta*1.35));
+     show(Math.min(maxPull,delta*1.08));
      // Capture the downward gesture before Safari's native page/pull refresh steals it.
      if(delta>4)e.preventDefault();
    }else show(0);
@@ -365,13 +388,13 @@ draw();
    wrap.style.setProperty('--reveal','0%');
    if(shouldRefresh){
      refreshing=true;
-     speak(()=>setTimeout(()=>location.reload(),180));
+     playOriginal(()=>setTimeout(()=>location.reload(),120));
    }else{
      pull=0;
    }
  },{passive:true,capture:true});
  document.addEventListener('touchcancel',()=>{
-   tracking=false;pull=0;wrap.classList.remove('active','ready');wrap.style.setProperty('--stretch','0px');wrap.style.setProperty('--arm-progress','0');wrap.style.setProperty('--reveal','0%');
+   tracking=false;pull=0;if(originalAudio){originalAudio.pause();originalAudio.currentTime=0;}wrap.classList.remove('active','ready');wrap.style.setProperty('--stretch','0px');wrap.style.setProperty('--arm-progress','0');wrap.style.setProperty('--reveal','0%');
  },{passive:true});
 })();
 window.addEventListener('pageshow',()=>{const overlay=document.getElementById('pullLuffy');if(overlay){overlay.classList.remove('active','ready');overlay.style.setProperty('--arm-progress','0');overlay.style.setProperty('--stretch','0px');overlay.style.setProperty('--reveal','0%');}});

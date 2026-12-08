@@ -1,5 +1,5 @@
-const CACHE="anime-diary-release-cleanup-v20";
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png","./strawhat-skull.png"];
+const CACHE="anime-diary-pull-sync-v22";
+const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
