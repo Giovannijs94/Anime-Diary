@@ -12,3 +12,11 @@ INSTALLAZIONE
 Estrai lo ZIP e sostituisci i file del repository GitHub Pages mantenendo tutti i file inclusi. Commit e attendi il completamento della pubblicazione.
 
 La collezione resta nella memoria locale Safari sotto la chiave otaku-diary-mobile-v2. Non cancellare i dati del sito. Come sempre, esporta periodicamente un backup da Impostazioni.
+
+
+VERSIONE 48 - STATO E DURATA ANIME
+- In Categorie è stata aggiunta la sezione “Scegli in base a stato e durata”: anime brevi (fino a 24 episodi), medi (25-99), lunghi (100+), ancora in corso e conclusi.
+- Le card di scoperta mostrano lo stato di pubblicazione e il numero di episodi quando disponibile.
+- Le schede anime indicano stato, durata per episodio, stima del tempo totale di visione e fascia breve/media/lunga.
+- La sezione usa i dati pubblici AniList; per serie in corso e dati non annunciati alcune informazioni possono essere incomplete. Le stagioni/parti collegate sono mostrate solo come relazioni presenti nel catalogo, non come conteggio ufficiale garantito delle stagioni.
+- Chiave di salvataggio personale invariata: otaku-diary-mobile-v2.
