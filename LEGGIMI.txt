@@ -27,3 +27,18 @@ V57 – Fonti multiple e alleggerimento API
 - Fallback catalogo: Kitsu e Shikimori per tendenze/ricerca; Kitsu per durate e dati alternativi.
 - Jikan non è inclusa: il servizio pubblico è stato dismesso il 1 ottobre 2026.
 - Cache alternative separata dai dati personali.
+
+
+VERSIONE 58 - PULIZIA SCHEDA E DURATA
+- Rimossi i testi esplicativi sotto Consiglio durata e Altre parti TV collegate.
+- Filtri durata semplificati in Brevi (fino a 8 ore), Medi (8-20 ore), Lunghi (oltre 20 ore).
+- Quando AniList non fornisce il numero episodi, l’app prova a verificarlo tramite ricerca Kitsu con cache; se non trova un dato attendibile mostra Episodi non disponibili invece di un punto interrogativo.
+- Aggiornata cache PWA alla V58.
+
+VERSIONE 59 - AUDIT E CORREZIONI
+- Rimossa l'intestazione User-Agent non impostabile da fetch nel browser, che impediva la richiesta a Shikimori.
+- Le risposte Kitsu/Shikimori già in cache vengono riutilizzate anche quando la rete o l'API falliscono (cache stale-if-error).
+- Le schede aperte da risultati Shikimori ora caricano i dettagli dalla relativa API, senza inviare ID non numerici ad AniList.
+- I fallback Tendenze e Ricerca provano Shikimori anche quando Kitsu risponde correttamente ma senza risultati.
+- Migliorata la ricerca per genere alternativa Kitsu tramite identificativo del genere, invece di filtrare solo una pagina generica di 20 titoli.
+- Aggiornate le chiavi cache e la cache PWA alla V59. Dati personali invariati.
