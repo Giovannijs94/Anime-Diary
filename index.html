@@ -634,7 +634,7 @@ body.theme-light .watch-platform small{color:#647b99}
 <div class="discover-top"><div><div class="discover-kicker">ANIME DIARY · DISCOVERY</div><h1 class="discover-title">Esplora il tuo prossimo anime</h1><div class="discover-sub">Nuove storie, nuovi mondi da scoprire.</div></div><button class="sound-toggle" type="button" aria-label="Torna alla Home" id="discoverBack">✕</button></div>
 <section class="discover-section"><div class="discover-section-head"><h2>🔥 In tendenza</h2><small>Anime popolari adesso</small></div><div id="trendingAnime" class="trend-row"><div class="discover-loading">Carico gli anime in tendenza…</div></div></section>
 <section class="discover-section" id="forYouSection"><div class="discover-section-head"><h2>✨ Consigliati per te</h2><small>In base agli anime completati nel tuo diario</small></div><div id="forYouAnime" class="trend-row"><div class="discover-loading">Preparo i consigli…</div></div></section>
-<section class="discover-section" id="durationGuide"><div class="discover-section-head"><h2>🧭 Scegli in base a stato e durata</h2><small>Trova una storia breve, media, lunga o ancora in pubblicazione</small></div><div class="duration-filter-row"><button type="button" class="genre-chip" data-recommend-filter="short">⚡ Brevi · fino a 24 episodi totali</button><button type="button" class="genre-chip" data-recommend-filter="medium">🌟 Medi · 25–99 episodi totali</button><button type="button" class="genre-chip" data-recommend-filter="long">🔥 Lunghi · 100+ episodi totali</button><button type="button" class="genre-chip" data-recommend-filter="releasing">📡 Ancora in corso</button><button type="button" class="genre-chip" data-recommend-filter="finished">✓ Conclusi</button></div><div id="recommendResults" class="genre-results active"><div class="discover-section-head"><h2 id="recommendHeading">Scegli una categoria</h2><small id="recommendCount"></small></div><div id="recommendAnimeGrid" class="genre-results-grid"></div></div></section>
+<section class="discover-section" id="durationGuide"><div class="discover-section-head"><h2>🧭 Scegli in base a stato e durata</h2><small>Trova una storia breve, media, lunga o ancora in pubblicazione</small></div><div class="duration-filter-row"><button type="button" class="genre-chip" data-recommend-filter="tiny">⚡ Fino a 3 ore</button><button type="button" class="genre-chip" data-recommend-filter="short">🌟 3–8 ore</button><button type="button" class="genre-chip" data-recommend-filter="medium">🎬 8–20 ore</button><button type="button" class="genre-chip" data-recommend-filter="long">🔥 20–40 ore</button><button type="button" class="genre-chip" data-recommend-filter="epic">🐉 Oltre 40 ore</button><button type="button" class="genre-chip" data-recommend-filter="releasing">📡 Ancora in corso</button><button type="button" class="genre-chip" data-recommend-filter="finished">✓ Conclusi</button></div><div id="recommendResults" class="genre-results active"><div class="discover-section-head"><h2 id="recommendHeading">Scegli una categoria</h2><small id="recommendCount"></small></div><div id="recommendAnimeGrid" class="genre-results-grid"></div></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>🗓️ Anime della stagione</h2><small>Uscite della stagione corrente su AniList</small></div><div id="seasonAnime" class="trend-row"><div class="discover-loading">Carico la stagione…</div></div></section>
 <section class="discover-section" id="favoriteCharactersSection" style="display:none"><div class="discover-section-head"><h2>💖 I tuoi personaggi</h2><small>Personaggi salvati dalle schede anime</small></div><div id="favoriteCharacters" class="trend-row"></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>✦ Categorie</h2><small>Scegli il genere che ami</small></div><div id="genreGrid" class="genre-grid"></div><div id="genreResults" class="genre-results"><div class="discover-section-head"><h2 id="genreHeading">Anime</h2><small id="genreCount"></small></div><div id="genreAnimeGrid" class="genre-results-grid"></div><button id="genreMore" class="discover-more" type="button" style="display:none">Carica altri anime ↓</button></div></section>
@@ -852,14 +852,25 @@ const genreApiNames={'Azione':'Action','Avventura':'Adventure','Commedia':'Comed
 let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,discoverBusy=false;
 const gqlEndpoint='https://graphql.anilist.co';
 async function anilistQuery(query,variables={}){
- const res=await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
- let data=null;try{data=await res.json();}catch{}
- if(data?.errors?.length){const msg=data.errors.map(x=>x.message).filter(Boolean).join(' · ');throw new Error(msg||'AniList ha rifiutato la richiesta');}
- if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+'). Riprova tra poco.');
- if(!data?.data)throw new Error('Risposta AniList incompleta. Riprova.');
- return data.data;
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+  try{
+   const res=await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables}),signal:controller.signal,cache:'no-store'});
+   let data=null;try{data=await res.json();}catch{}
+   if(data?.errors?.length){const msg=data.errors.map(x=>x.message).filter(Boolean).join(' · ');throw new Error(msg||'AniList ha rifiutato la richiesta');}
+   if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+').');
+   if(!data?.data)throw new Error('Risposta AniList incompleta.');
+   return data.data;
+  }catch(err){lastError=err;if(attempt<2)await new Promise(r=>setTimeout(r,500*(attempt+1)));}
+  finally{clearTimeout(timer);}
+ }
+ if(lastError?.name==='AbortError')throw new Error('AniList impiega troppo tempo a rispondere. Riprova.');
+ if(lastError instanceof TypeError)throw new Error('Connessione ad AniList non riuscita. Controlla la rete e riprova.');
+ throw lastError||new Error('AniList temporaneamente non disponibile.');
 }
-const discoveryFields=`id title{english romaji native} description(asHtml:false) genres episodes format status seasonYear startDate{year month day} duration source averageScore popularity coverImage{extraLarge large medium} trailer{site id} relations{edges{relationType node{id title{english romaji native} format episodes status seasonYear duration coverImage{extraLarge large medium}}}}`;
+// Campi leggeri per le liste: i dettagli e le relazioni vengono richiesti solo aprendo una scheda.
+const discoveryFields=`id title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium}`;
 const detailFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}`;
 function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.native||'Titolo non disponibile'}
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
@@ -1013,35 +1024,29 @@ async function expandFranchiseGraph(seedItems){
 }
 async function loadRecommendationFilter(kind){
  const grid=el('recommendAnimeGrid'),heading=el('recommendHeading'),count=el('recommendCount');if(!grid)return;
- const labels={short:'Anime brevi · fino a 24 episodi complessivi',medium:'Anime medi · 25–99 episodi complessivi',long:'Anime lunghi · almeno 100 episodi complessivi',releasing:'Anime ancora in corso',finished:'Anime conclusi'};
- heading.textContent=labels[kind]||'Anime consigliati';count.textContent='';grid.innerHTML='<div class="discover-loading">Analizzo il catalogo AniList e raggruppo le saghe…</div>';
+ const labels={tiny:'Micro · fino a 3 ore',short:'Brevi · 3–8 ore',medium:'Medi · 8–20 ore',long:'Lunghi · 20–40 ore',epic:'Maratone · oltre 40 ore',releasing:'Ancora in corso',finished:'Conclusi'};
+ const bounds={tiny:[0,180],short:[180,480],medium:[480,1200],long:[1200,2400],epic:[2400,Infinity]};
+ heading.textContent=labels[kind]||'Anime consigliati';count.textContent='';grid.innerHTML='<div class="discover-loading">Carico anime da AniList…</div>';
  try{
-  const chosen=new Map(),seenFranchises=new Set();let page=1,hasNext=true,scanned=0;
-  while(hasNext&&chosen.size<24){
-   const data=await anilistQuery(`query{Page(page:${page},perPage:50){pageInfo{hasNextPage} media(type:ANIME,isAdult:false,sort:POPULARITY_DESC){${discoveryFields}}}}`);
-   const pageItems=(data.Page?.media||[]).filter(a=>a.format==='TV'&&Number(a.episodes)>0);
-   scanned+=pageItems.length;
-   const expanded=await expandFranchiseGraph(pageItems);
-   for(const entry of expanded){
-    const ids=entry.meta.franchiseIds||[entry.item.id];
-    const rootId=String(entry.item.id);
-    if(seenFranchises.has(rootId))continue;
-    seenFranchises.add(rootId);
-    const e=entry;
-    const valid=kind==='short'?e.meta.episodes<=24:
-      kind==='medium'?e.meta.episodes>=25&&e.meta.episodes<=99:
-      kind==='long'?e.meta.episodes>=100:
-      kind==='releasing'?e.meta.status==='RELEASING':e.meta.status==='FINISHED';
-    if(valid&&!chosen.has(rootId))chosen.set(rootId,e);
+  const chosen=new Map();let page=1,hasNext=true,scanned=0;
+  // Pagine leggere, senza espandere in blocco tutte le relazioni delle saghe.
+  while(hasNext&&chosen.size<24&&page<=6){
+   const data=await anilistQuery(`query{Page(page:${page},perPage:50){pageInfo{hasNextPage} media(type:ANIME,format:TV,isAdult:false,sort:POPULARITY_DESC){${discoveryFields}}}}`);
+   const pg=data.Page||{},list=pg.media||[];scanned+=list.length;
+   for(const a of list){
+    const eps=Number(a.episodes)||0,mins=Number(a.duration)||0,total=eps*mins;
+    if(!eps||!mins)continue;
+    const valid=bounds[kind]?total>=bounds[kind][0]&&(bounds[kind][1]===Infinity?true:total<bounds[kind][1]):kind==='releasing'?a.status==='RELEASING':a.status==='FINISHED';
+    if(valid&&!chosen.has(String(a.id)))chosen.set(String(a.id),{...a,_totalMinutes:total});
+    if(chosen.size>=24)break;
    }
-   hasNext=Boolean(data.Page?.pageInfo?.hasNextPage);
-   page++;
-   count.textContent=`Analizzati ${scanned} anime · saghe raggruppate · AniList`;
+   hasNext=Boolean(pg.pageInfo?.hasNextPage);page++;
+   count.textContent=`Esamino il catalogo AniList · ${scanned} titoli controllati`;
   }
-  const result=[...chosen.values()].slice(0,24);
-  grid.innerHTML=result.length?result.map(x=>animeCard(x.item,x.meta)).join(''):'<div class="discover-empty">Nessun risultato disponibile per questa selezione.</div>';
-  count.textContent=`${result.length} serie mostrate · ${scanned} anime analizzati · paginazione AniList${hasNext?' · altri risultati disponibili':''}`;
- }catch(e){grid.innerHTML=`<div class="discover-error">Non riesco a completare il catalogo. ${escape(e.message||'Riprova più tardi.')}</div>`;}
+  const result=[...chosen.values()];
+  grid.innerHTML=result.length?result.map(a=>animeCard(a,{title:discoveryTitle(a),episodes:a.episodes,seasons:1})).join(''):'<div class="discover-empty">Nessun anime trovato in questa fascia. Prova un’altra durata.</div>';
+  count.textContent=`${result.length} anime · durata stimata dagli episodi × minuti per episodio${hasNext?' · altri risultati disponibili':''}`;
+ }catch(e){grid.innerHTML=`<div class="discover-error">${escape(e.message||'Catalogo temporaneamente non disponibile.')}<br><button class="discover-more" type="button" id="retryRecommendations">Riprova</button></div>`;const b=el('retryRecommendations');if(b)b.onclick=()=>loadRecommendationFilter(kind);}
 }
 async function loadTrending(){
  const box=el('trendingAnime');box.innerHTML='<div class="discover-loading">Cerco le serie più in tendenza…</div>';
