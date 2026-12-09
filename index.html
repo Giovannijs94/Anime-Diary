@@ -851,21 +851,47 @@ const discoverGenres=['Azione','Avventura','Commedia','Drammatico','Fantasy','Ho
 const genreApiNames={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Sci-Fi','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};
 let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,discoverBusy=false;
 const gqlEndpoint='https://graphql.anilist.co';
-async function anilistQuery(query,variables={}){
- let lastError;
- for(let attempt=0;attempt<3;attempt++){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
-  try{
-   const res=await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables}),signal:controller.signal,cache:'no-store'});
-   let data=null;try{data=await res.json();}catch{}
-   if(data?.errors?.length){const msg=data.errors.map(x=>x.message).filter(Boolean).join(' · ');throw new Error(msg||'AniList ha rifiutato la richiesta');}
-   if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+').');
-   if(!data?.data)throw new Error('Risposta AniList incompleta.');
-   return data.data;
-  }catch(err){lastError=err;if(attempt<2)await new Promise(r=>setTimeout(r,500*(attempt+1)));}
+// Un'unica coda condivisa da Tendenze, generi, durata, dettagli e ricerca.
+// AniList documenta un limite temporaneo di 30 richieste/minuto: distanziamo
+// le chiamate, gestiamo Retry-After e riutilizziamo risposte in cache.
+const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v56';
+const ANILIST_CACHE_TTL=6*60*60*1000;
+const ANILIST_MIN_GAP=2200;
+let anilistQueue=Promise.resolve(),anilistLastStart=0,anilistBlockedUntil=0;
+function readAniListCache(key){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}'),v=all[key];return v&&v.data? v:null;}catch{return null;}}
+function writeAniListCache(key,data){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}');all[key]={at:Date.now(),data};const entries=Object.entries(all).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,100);localStorage.setItem(ANILIST_CACHE_KEY,JSON.stringify(Object.fromEntries(entries)));}catch{}}
+function waitMs(ms){return new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)));}
+function queuedAniListFetch(body){
+ const task=anilistQueue.then(async()=>{
+  const wait=Math.max(anilistBlockedUntil-anilistLastStart,ANILIST_MIN_GAP-(Date.now()-anilistLastStart));
+  if(wait>0)await waitMs(wait);
+  anilistLastStart=Date.now();
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
+  try{return await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});}
   finally{clearTimeout(timer);}
+ });
+ anilistQueue=task.catch(()=>{});return task;
+}
+async function anilistQuery(query,variables={}){
+ const cacheKey=JSON.stringify([query,variables]),cached=readAniListCache(cacheKey);
+ if(cached&&Date.now()-cached.at<ANILIST_CACHE_TTL)return cached.data;
+ let lastError;
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const res=await queuedAniListFetch({query,variables});
+   let data=null;try{data=await res.json();}catch{}
+   const gqlError=data?.errors?.[0],status=Number(gqlError?.status||res.status);
+   if(status===429||res.status===429){const retry=Math.max(60,Number(res.headers.get('Retry-After'))||60);anilistBlockedUntil=Date.now()+retry*1000;throw new Error('AniList sta limitando temporaneamente le richieste. Attendo circa '+Math.ceil(retry/60)+' minuto/i prima di riprovare.');}
+   if(status===403||res.status===403)throw new Error('AniList ha temporaneamente rifiutato l’accesso (HTTP 403). Non continuo a inviare richieste per evitare un blocco.');
+   if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+').');
+   if(data?.errors?.length)throw new Error(data.errors.map(x=>x.message).filter(Boolean).join(' · ')||'AniList ha rifiutato la richiesta');
+   if(!data?.data)throw new Error('Risposta AniList incompleta.');
+   writeAniListCache(cacheKey,data.data);return data.data;
+  }catch(err){lastError=err;if(/429|403|limitat|rifiutato/i.test(err.message||''))break;if(attempt===0)await waitMs(2500);}
  }
- if(lastError?.name==='AbortError')throw new Error('AniList impiega troppo tempo a rispondere. Riprova.');
+ // Se il servizio non risponde, mostra i dati precedenti invece di lasciare la pagina vuota.
+ if(cached?.data)return cached.data;
+ if(lastError?.name==='AbortError')throw new Error('AniList impiega troppo tempo a rispondere. I dati non sono disponibili offline. Riprova più tardi.');
  if(lastError instanceof TypeError)throw new Error('Connessione ad AniList non riuscita. Controlla la rete e riprova.');
  throw lastError||new Error('AniList temporaneamente non disponibile.');
 }
@@ -1228,10 +1254,8 @@ el('name').addEventListener('input',()=>{
  lookupTimer=setTimeout(async()=>{
   const seq=++lookupSeq;lookupController=new AbortController();
   try{
-   const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query:animeQuery,variables:{search:term}}),signal:lookupController.signal});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const json=await response.json();if(seq!==lookupSeq)return;
-   const results=json?.data?.Page?.media||[];
+   const searchData=await anilistQuery(animeQuery,{search:term});if(seq!==lookupSeq)return;
+   const results=searchData?.Page?.media||[];
    const normalizeSearch=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('it').replace(/[’']/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
    const queryNorm=normalizeSearch(term);
    results.sort((a,b)=>{
