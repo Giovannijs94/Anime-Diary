@@ -1,4 +1,4 @@
-const CACHE="anime-diary-duration-advice-precise-v49";
+const CACHE="anime-diary-franchise-duration-catalog-v51";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {
