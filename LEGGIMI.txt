@@ -20,3 +20,10 @@ VERSIONE 48 - STATO E DURATA ANIME
 - Le schede anime indicano stato, durata per episodio, stima del tempo totale di visione e fascia breve/media/lunga.
 - La sezione usa i dati pubblici AniList; per serie in corso e dati non annunciati alcune informazioni possono essere incomplete. Le stagioni/parti collegate sono mostrate solo come relazioni presenti nel catalogo, non come conteggio ufficiale garantito delle stagioni.
 - Chiave di salvataggio personale invariata: otaku-diary-mobile-v2.
+
+
+V57 – Fonti multiple e alleggerimento API
+- AniList resta la fonte primaria con coda condivisa e cache.
+- Fallback catalogo: Kitsu e Shikimori per tendenze/ricerca; Kitsu per durate e dati alternativi.
+- Jikan non è inclusa: il servizio pubblico è stato dismesso il 1 ottobre 2026.
+- Cache alternative separata dai dati personali.

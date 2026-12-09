@@ -854,7 +854,7 @@ const gqlEndpoint='https://graphql.anilist.co';
 // Un'unica coda condivisa da Tendenze, generi, durata, dettagli e ricerca.
 // AniList documenta un limite temporaneo di 30 richieste/minuto: distanziamo
 // le chiamate, gestiamo Retry-After e riutilizziamo risposte in cache.
-const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v56';
+const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v57';
 const ANILIST_CACHE_TTL=6*60*60*1000;
 const ANILIST_MIN_GAP=2200;
 let anilistQueue=Promise.resolve(),anilistLastStart=0,anilistBlockedUntil=0;
@@ -895,6 +895,29 @@ async function anilistQuery(query,variables={}){
  if(lastError instanceof TypeError)throw new Error('Connessione ad AniList non riuscita. Controlla la rete e riprova.');
  throw lastError||new Error('AniList temporaneamente non disponibile.');
 }
+// Fonti alternative indipendenti: Kitsu (API JSON:API pubblica) e Shikimori (REST pubblico).
+// Jikan NON viene usata: il servizio pubblico è stato dismesso il 1 ottobre 2026.
+const KITSU_BASE='https://kitsu.io/api/edge';
+const KITSU_CACHE_KEY='anime-diary-kitsu-cache-v57';
+const KITSU_TTL=12*60*60*1000;
+const SHIKI_BASE='https://shikimori.one/api';
+function cacheRead(key){try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x;}catch{return {};}}
+function cacheWrite(key,obj){try{localStorage.setItem(key,JSON.stringify(obj));}catch{}}
+async function cachedJson(url,key,ttl=KITSU_TTL,headers={}){
+ const store=cacheRead(key),hit=store[url];if(hit&&Date.now()-hit.at<ttl)return hit.data;
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),11000);
+ try{const res=await fetch(url,{headers:{Accept:'application/vnd.api+json, application/json',...headers},signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();store[url]={at:Date.now(),data};const entries=Object.entries(store).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,70);cacheWrite(key,Object.fromEntries(entries));return data;}
+ finally{clearTimeout(timer);}
+}
+function kitsuTitle(a){const t=a?.attributes?.titles||{};return t.en||t.en_jp||a?.attributes?.canonicalTitle||a?.attributes?.slug||'Anime';}
+function kitsuToMedia(a){const x=a?.attributes||{},title=kitsuTitle(a),poster=x.posterImage||{},cover=poster.large||poster.medium||poster.small||'';return {id:'kitsu-'+a.id,_source:'Kitsu',title:{english:x.titles?.en||x.canonicalTitle||title,romaji:x.titles?.en_jp||title,native:x.titles?.ja_jp||''},description:x.synopsis||'',genres:[],episodes:x.episodeCount||0,duration:x.episodeLength||x.episodeLength||0,format:({TV:'TV',movie:'MOVIE',OVA:'OVA',ONA:'ONA',special:'SPECIAL'}[String(x.subtype||'').toUpperCase()]||'TV'),status:({finished:'FINISHED',current:'RELEASING',upcoming:'NOT_YET_RELEASED'}[x.status]||'UNKNOWN'),seasonYear:x.startDate?Number(String(x.startDate).slice(0,4)):null,startDate:{year:x.startDate?Number(String(x.startDate).slice(0,4)):null},averageScore:x.averageRating?Math.round(Number(x.averageRating)*10):null,popularity:x.userCount||0,coverImage:{extraLarge:cover,large:cover,medium:poster.small||cover},externalLinks:[],relations:{edges:[]},studios:{nodes:[]},tags:[],_kitsuId:a.id,_kitsuAttrs:x};}
+async function kitsuList(path){const d=await cachedJson(KITSU_BASE+path,KITSU_CACHE_KEY);return (d.data||[]).map(kitsuToMedia);}
+async function kitsuSearch(term,limit=20){const q=new URLSearchParams({'filter[text]':term,'page[limit]':String(limit),'sort':'-userCount'});return kitsuList('/anime?'+q.toString());}
+async function shikimoriList(path){const d=await cachedJson(SHIKI_BASE+path,'anime-diary-shikimori-cache-v57',12*60*60*1000,{'User-Agent':'AnimeDiary/1.0 (personal anime tracker)'});return (Array.isArray(d)?d:[]).map(a=>({id:'shiki-'+a.id,_source:'Shikimori',title:{english:a.name||a.russian,romaji:a.name||a.russian,native:''},description:a.description||'',genres:(a.genres||[]).map(g=>g.russian||g.name).filter(Boolean),episodes:a.episodes||0,duration:a.duration||0,format:String(a.kind||'tv').toUpperCase()==='MOVIE'?'MOVIE':'TV',status:a.status==='released'?'FINISHED':a.status==='ongoing'?'RELEASING':'UNKNOWN',seasonYear:a.aired_on?Number(a.aired_on.slice(0,4)):null,coverImage:{extraLarge:a.image?.original?('https://shikimori.one'+a.image.original):'',large:a.image?.original?('https://shikimori.one'+a.image.original):'',medium:a.image?.preview?('https://shikimori.one'+a.image.preview):''},averageScore:a.score?Math.round(Number(a.score)*10):null,externalLinks:[],relations:{edges:[]},studios:{nodes:[]},tags:[]}));}
+async function alternateTrending(){try{return await kitsuList('/trending/anime?page[limit]=18');}catch(e){return await shikimoriList('/animes?limit=18&order=popularity');}}
+async function alternateSearch(term){try{return await kitsuSearch(term,20);}catch(e){return await shikimoriList('/animes?limit=20&search='+encodeURIComponent(term));}}
+async function alternateGenre(genre,page=1){const url=KITSU_BASE+'/anime?sort=-userCount&page[limit]=20&page[offset]='+((page-1)*20)+'&include=genres';const d=await cachedJson(url,KITSU_CACHE_KEY);const names={};(d.included||[]).filter(x=>x.type==='genres').forEach(x=>names[x.id]=x.attributes?.name||'');const wanted=String(genre).toLowerCase();return (d.data||[]).filter(a=>((a.relationships?.genres?.data||[]).map(g=>names[g.id]||'').some(n=>n.toLowerCase()===wanted))).map(a=>{const m=kitsuToMedia(a);m.genres=(a.relationships?.genres?.data||[]).map(g=>names[g.id]).filter(Boolean);return m;});}
+
 // Campi leggeri per le liste: i dettagli e le relazioni vengono richiesti solo aprendo una scheda.
 const discoveryFields=`id title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium}`;
 const detailFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}`;
@@ -1072,12 +1095,12 @@ async function loadRecommendationFilter(kind){
   const result=[...chosen.values()];
   grid.innerHTML=result.length?result.map(a=>animeCard(a,{title:discoveryTitle(a),episodes:a.episodes,seasons:1})).join(''):'<div class="discover-empty">Nessun anime trovato in questa fascia. Prova un’altra durata.</div>';
   count.textContent=`${result.length} anime · durata stimata dagli episodi × minuti per episodio${hasNext?' · altri risultati disponibili':''}`;
- }catch(e){grid.innerHTML=`<div class="discover-error">${escape(e.message||'Catalogo temporaneamente non disponibile.')}<br><button class="discover-more" type="button" id="retryRecommendations">Riprova</button></div>`;const b=el('retryRecommendations');if(b)b.onclick=()=>loadRecommendationFilter(kind);}
+ }catch(e){try{let arr=[];for(let off=0;off<60;off+=20){arr.push(...await kitsuList('/anime?sort=-userCount&page[limit]=20&page[offset]='+off));}const result=arr.filter(a=>{const mins=Number(a.episodes||0)*Number(a.duration||0),b=bounds[kind];return b?mins>=b[0]&&(b[1]===Infinity||mins<b[1]):kind==='releasing'?a.status==='RELEASING':kind==='finished'?a.status==='FINISHED':false;}).slice(0,24);grid.innerHTML=result.length?'<div class="source-note">Catalogo alternativo · Kitsu</div>'+result.map(a=>animeCard(a,{title:discoveryTitle(a),episodes:a.episodes,seasons:1})).join(''):'<div class="discover-empty">Nessun risultato alternativo con durata nota. Prova un’altra fascia.</div>';count.textContent=result.length+' anime · fonte Kitsu · durata stimata';}catch(alt){grid.innerHTML='<div class="discover-error">AniList e fonti alternative non disponibili al momento.</div>';}}
 }
 async function loadTrending(){
  const box=el('trendingAnime');box.innerHTML='<div class="discover-loading">Cerco le serie più in tendenza…</div>';
  try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);const arr=data.Page.media||[];box.innerHTML=arr.length?arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
- catch(e){box.innerHTML=`<div class="discover-error">${escape(e.message)}<br><button class="discover-more" type="button" id="retryTrending">Riprova</button></div>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}
+ catch(e){try{const arr=await alternateTrending();box.innerHTML=arr.length?'<div class="source-note">Fonte alternativa · Kitsu / Shikimori</div>'+arr.map(animeCard).join(''):'<div class="discover-error">Catalogo alternativo momentaneamente vuoto.</div>';}catch(alt){box.innerHTML=`<div class="discover-error">AniList e cataloghi alternativi non raggiungibili. Riprova più tardi.</div><button class="discover-more" type="button" id="retryTrending">Riprova</button>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}}
 }
 const CHARACTER_FAV_KEY='anime-diary-character-favorites-v1';
 function readCharacterFavorites(){try{const v=JSON.parse(localStorage.getItem(CHARACTER_FAV_KEY)||'[]');return Array.isArray(v)?v:[];}catch{return[];}}
@@ -1098,14 +1121,14 @@ async function loadForYou(){
   const media=found[0],data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native}coverImage{extraLarge large medium}averageScore}}}}}`,{id:media.id});
   const rec=(data.Media.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,12);
   box.innerHTML=rec.length?rec.map(animeCard).join(''):`<div class="discover-empty">AniList non ha ancora suggerimenti per ${escape(source.name)}.</div>`;
- }catch(e){box.innerHTML='<div class="discover-error">Consigli non disponibili al momento. Riprova quando AniList è raggiungibile.</div>';}
+ }catch(e){try{const arr=await kitsuSearch(completed[0].name,12);box.innerHTML=arr.length?'<div class="source-note">Suggerimenti alternativi · Kitsu</div>'+arr.slice(0,8).map(animeCard).join(''):'<div class="discover-empty">Consigli non disponibili per questo titolo.</div>';}catch(alt){box.innerHTML='<div class="discover-error">Consigli temporaneamente non disponibili: nessuna fonte ha risposto.</div>';}}
 }
 async function loadCurrentSeason(){
  const box=el('seasonAnime');if(!box)return;
  const now=new Date(),month=now.getMonth()+1,season=month<=3?'WINTER':month<=6?'SPRING':month<=9?'SUMMER':'FALL',year=now.getFullYear();
  box.innerHTML='<div class="discover-loading">Carico gli anime della stagione…</div>';
  try{const data=await anilistQuery(`query($season:MediaSeason,$year:Int){Page(page:1,perPage:20){media(type:ANIME,season:$season,seasonYear:$year,sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{season,year});const list=data.Page.media||[];box.innerHTML=list.length?list.map(animeCard).join(''):'<div class="discover-empty">Nessun anime catalogato per questa stagione.</div>';}
- catch(e){box.innerHTML='<div class="discover-error">La stagione AniList non è disponibile. Riprova più tardi.</div>';}
+ catch(e){try{const seasonKey=month<=3?'winter':month<=6?'spring':month<=9?'summer':'fall';const q=new URLSearchParams({'filter[season]':seasonKey+'_'+year,'page[limit]':'20','sort':'-userCount'});const arr=await kitsuList('/anime?'+q.toString());box.innerHTML=arr.length?'<div class="source-note">Stagione · fonte alternativa Kitsu</div>'+arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime trovato per questa stagione.</div>';}catch(alt){box.innerHTML='<div class="discover-error">AniList e Kitsu non sono raggiungibili al momento.</div>';}}
 }
 async function loadTagAnime(tag,append=false){
  if(discoverBusy)return;discoverBusy=true;discoverTag=tag;discoverGenre='';if(!append)discoverPage=1;
@@ -1122,7 +1145,7 @@ async function loadGenre(genre,append=false){
  if(!append)grid.innerHTML='<div class="discover-loading">Carico le copertine…</div>';
  more.style.display='block';more.disabled=true;more.textContent='Caricamento…';
  try{const apiGenre=genreApiNames[genre]||genre;const data=await anilistQuery(`query($page:Int,$genre:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,genre_in:[$genre],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,genre:apiGenre});const page=data.Page,arr=page.media||[];if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',arr.map(animeCard).join(''));el('genreCount').textContent=arr.length?'Catalogo · risultati popolari':'Nessun risultato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
- catch(e){if(!append)grid.innerHTML=`<div class="discover-error">${escape(e.message)}</div>`;more.textContent='Riprova';more.style.display='block';}
+ catch(e){try{let arr=await alternateGenre(genre,discoverPage);if(!arr.length){const q=await shikimoriList('/animes?limit=30&order=popularity');const needle=genre.toLowerCase();arr=q.filter(a=>(a.genres||[]).some(g=>g.toLowerCase().includes(needle)));}if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',arr.map(animeCard).join(''));el('genreCount').textContent=arr.length?'Catalogo alternativo · Kitsu / Shikimori':'Nessun risultato in questa pagina';discoverPage++;more.style.display=arr.length?'block':'none';more.textContent='Carica altri anime ↓';}catch(alt){if(!append)grid.innerHTML='<div class="discover-error">AniList e fonti alternative non disponibili. Riprova più tardi.</div>';more.textContent='Riprova';more.style.display='block';}}
  finally{discoverBusy=false;more.disabled=false;}
 }
 function streamingPlatformLinks(media){
@@ -1155,8 +1178,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&animeDetailBackdrop
 async function showAnimeDetail(id){
  const back=el('animeDetailBackdrop'),modal=el('animeDetail');back.style.display='flex';modal.innerHTML='<div class="discover-loading">Carico la scheda completa da AniList…</div>';
  try{
-  const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${detailFields}}}`,{id:Number(id)});
-  const a=data.Media,title=discoveryTitle(a),cover=discoveryCover(a);
+  let a;try{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${detailFields}}}`,{id:Number(id)});a=data.Media;}catch(primaryError){if(String(id).startsWith('kitsu-')){const d=await cachedJson(KITSU_BASE+'/anime/'+String(id).replace('kitsu-','')+'?include=genres',KITSU_CACHE_KEY);a=kitsuToMedia(d.data);a.genres=(d.included||[]).filter(x=>x.type==='genres').map(x=>x.attributes?.name).filter(Boolean);}else{throw primaryError;}}
+  const title=discoveryTitle(a),cover=discoveryCover(a);
   const studio=a.studios?.nodes?.map(x=>x.name).filter(Boolean).join(', ')||'Non disponibile';
   const statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'};
   const formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};
@@ -1254,8 +1277,7 @@ el('name').addEventListener('input',()=>{
  lookupTimer=setTimeout(async()=>{
   const seq=++lookupSeq;lookupController=new AbortController();
   try{
-   const searchData=await anilistQuery(animeQuery,{search:term});if(seq!==lookupSeq)return;
-   const results=searchData?.Page?.media||[];
+   let results=[];try{const searchData=await anilistQuery(animeQuery,{search:term});results=searchData?.Page?.media||[];}catch(primaryError){results=await alternateSearch(term);}if(seq!==lookupSeq)return;
    const normalizeSearch=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('it').replace(/[’']/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
    const queryNorm=normalizeSearch(term);
    results.sort((a,b)=>{
