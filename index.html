@@ -634,7 +634,7 @@ body.theme-light .watch-platform small{color:#647b99}
 <div class="discover-top"><div><div class="discover-kicker">ANIME DIARY · DISCOVERY</div><h1 class="discover-title">Esplora il tuo prossimo anime</h1><div class="discover-sub">Nuove storie, nuovi mondi da scoprire.</div></div><button class="sound-toggle" type="button" aria-label="Torna alla Home" id="discoverBack">✕</button></div>
 <section class="discover-section"><div class="discover-section-head"><h2>🔥 In tendenza</h2><small>Anime popolari adesso</small></div><div id="trendingAnime" class="trend-row"><div class="discover-loading">Carico gli anime in tendenza…</div></div></section>
 <section class="discover-section" id="forYouSection"><div class="discover-section-head"><h2>✨ Consigliati per te</h2><small>In base agli anime completati nel tuo diario</small></div><div id="forYouAnime" class="trend-row"><div class="discover-loading">Preparo i consigli…</div></div></section>
-<section class="discover-section" id="durationGuide"><div class="discover-section-head"><h2>🧭 Scegli in base alla durata</h2><small>Trova anime brevi, medi o lunghi</small></div><div class="duration-filter-row"><button type="button" class="genre-chip" data-recommend-filter="short">🌟 Brevi · fino a 8 ore</button><button type="button" class="genre-chip" data-recommend-filter="medium">🎬 Medi · 8–20 ore</button><button type="button" class="genre-chip" data-recommend-filter="long">🔥 Lunghi · oltre 20 ore</button></div><div id="recommendResults" class="genre-results active"><div class="discover-section-head"><h2 id="recommendHeading">Scegli una categoria</h2><small id="recommendCount"></small></div><div id="recommendAnimeGrid" class="genre-results-grid"></div></div></section>
+<section class="discover-section" id="durationGuide"><div class="discover-section-head"><h2>🧭 Scegli in base alla durata</h2><small>Trova anime brevi, medi o lunghi</small></div><div class="duration-filter-row"><button type="button" class="genre-chip" data-recommend-filter="short">🌟 Brevi · 1–24 episodi</button><button type="button" class="genre-chip" data-recommend-filter="medium">🎬 Medi · 25–99 episodi</button><button type="button" class="genre-chip" data-recommend-filter="long">🔥 Lunghi · 100+ episodi</button></div><div id="recommendResults" class="genre-results active"><div class="discover-section-head"><h2 id="recommendHeading">Scegli una categoria</h2><small id="recommendCount"></small></div><div id="recommendAnimeGrid" class="genre-results-grid"></div></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>🗓️ Anime della stagione</h2><small>Uscite della stagione corrente su AniList</small></div><div id="seasonAnime" class="trend-row"><div class="discover-loading">Carico la stagione…</div></div></section>
 <section class="discover-section" id="favoriteCharactersSection" style="display:none"><div class="discover-section-head"><h2>💖 I tuoi personaggi</h2><small>Personaggi salvati dalle schede anime</small></div><div id="favoriteCharacters" class="trend-row"></div></section>
 <section class="discover-section"><div class="discover-section-head"><h2>✦ Categorie</h2><small>Scegli il genere che ami</small></div><div id="genreGrid" class="genre-grid"></div><div id="genreResults" class="genre-results"><div class="discover-section-head"><h2 id="genreHeading">Anime</h2><small id="genreCount"></small></div><div id="genreAnimeGrid" class="genre-results-grid"></div><button id="genreMore" class="discover-more" type="button" style="display:none">Carica altri anime ↓</button></div></section>
@@ -649,7 +649,7 @@ body.theme-light .watch-platform small{color:#647b99}
 
 <section class="settings-view" id="settingsView" aria-label="Impostazioni Anime Diary">
  <div class="discover-top"><div><div class="discover-kicker">HUNTER ASSOCIATION · CONTROL ROOM</div><h1 class="discover-title">Impostazioni</h1><div class="discover-sub">Personalizza la tua avventura.</div></div><button class="sound-toggle" type="button" aria-label="Torna alla Home" id="settingsBack">✕</button></div>
- <div class="settings-profile"><img src="anime-diary-hxh-logo.png" alt="Anime Diary Hunter x Hunter"><div><strong>ANIME DIARY</strong><small>Il tuo archivio da Hunter</small><span class="settings-version">VERSIONE 36 · TROFEI PER ANIME COMPLETATI · MAX 100</span></div></div>
+ <div class="settings-profile"><img src="anime-diary-hxh-logo.png" alt="Anime Diary Hunter x Hunter"><div><strong>ANIME DIARY</strong><small>Il tuo archivio da Hunter</small><span class="settings-version">VERSIONE 67 · TROFEI PER ANIME COMPLETATI · MAX 100</span></div></div>
  <section class="settings-section profile-editor">
   <h2>🧬 Il tuo guerriero · Profilo Saiyan</h2>
   <div class="profile-preview profile-preview-center" id="profilePreview">
@@ -846,82 +846,110 @@ function openForm(id=null){editing=id;const x=id?items.find(a=>a.id===id):null;e
 document.querySelectorAll('.filter-tabs .tab').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('.filter-tabs .tab').forEach(t=>t.classList.toggle('active',t===b));draw()}));
 el('categorySelect').value=category;el('categorySelect').addEventListener('change',e=>{category=e.target.value;appSettings.category=category;persistSettings();draw()});if(el('mockSearch'))el('mockSearch').addEventListener('click',()=>el('search').focus());
 
-// V28: full discovery page powered by AniList public GraphQL.
+// Discovery: gestore unico, con code separate per provider, cache persistente e circuit breaker.
 const discoverGenres=['Azione','Avventura','Commedia','Drammatico','Fantasy','Horror','Romance','Fantascienza','Sport','Mistero','Psicologico','Slice of Life','Soprannaturale','Thriller','Musica','Mecha','Maghette','Parodia','Superpoteri','Militare','Storico','Scolastico','Demoni','Spazio','Poliziesco','Vampiri','Arti marziali','Cucina','Bambini','Ecchi'];
 const genreApiNames={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Sci-Fi','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};
 let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,discoverBusy=false;
 const gqlEndpoint='https://graphql.anilist.co';
-// Un'unica coda condivisa da Tendenze, generi, durata, dettagli e ricerca.
-// AniList documenta un limite temporaneo di 30 richieste/minuto: distanziamo
-// le chiamate, gestiamo Retry-After e riutilizziamo risposte in cache.
-const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v59';
-const ANILIST_CACHE_TTL=6*60*60*1000;
-const ANILIST_MIN_GAP=2200;
+const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v67',ANILIST_CACHE_TTL=6*60*60*1000,ANILIST_STALE_MAX=7*24*60*60*1000;
+const ANILIST_MIN_GAP=3000,ANILIST_CIRCUIT_KEY='anime-diary-anilist-circuit-v60';
+function migrateApiCache(oldKey,newKey){try{if(!localStorage.getItem(newKey)){const old=localStorage.getItem(oldKey);if(old)localStorage.setItem(newKey,old);}}catch{}}
+migrateApiCache('anime-diary-anilist-cache-v59',ANILIST_CACHE_KEY);
 let anilistQueue=Promise.resolve(),anilistLastStart=0,anilistBlockedUntil=0;
-function readAniListCache(key){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}'),v=all[key];return v&&v.data? v:null;}catch{return null;}}
-function writeAniListCache(key,data){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}');all[key]={at:Date.now(),data};const entries=Object.entries(all).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,100);localStorage.setItem(ANILIST_CACHE_KEY,JSON.stringify(Object.fromEntries(entries)));}catch{}}
+const apiFlights=new Map();
 function waitMs(ms){return new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)));}
+function readAniListCache(key){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}'),v=all[key];return v&&v.data?v:null;}catch{return null;}}
+function writeAniListCache(key,data){try{const all=JSON.parse(localStorage.getItem(ANILIST_CACHE_KEY)||'{}');all[key]={at:Date.now(),data};const entries=Object.entries(all).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,100);localStorage.setItem(ANILIST_CACHE_KEY,JSON.stringify(Object.fromEntries(entries)));}catch{}}
+function readCircuit(key){try{const v=JSON.parse(localStorage.getItem(key)||'{}');return Number(v.until)||0;}catch{return 0;}}
+function writeCircuit(key,until,reason){try{localStorage.setItem(key,JSON.stringify({until,reason,at:Date.now()}));}catch{}}
+function parseRetryAfter(value){if(!value)return 0;const n=Number(value);if(Number.isFinite(n)&&n>0)return n*1000;const date=Date.parse(value);return Number.isFinite(date)?Math.max(0,date-Date.now()):0;}
 function queuedAniListFetch(body){
  const task=anilistQueue.then(async()=>{
-  const wait=Math.max(anilistBlockedUntil-anilistLastStart,ANILIST_MIN_GAP-(Date.now()-anilistLastStart));
+  const persisted=readCircuit(ANILIST_CIRCUIT_KEY);anilistBlockedUntil=Math.max(anilistBlockedUntil,persisted);
+  const wait=Math.max(anilistBlockedUntil-Date.now(),ANILIST_MIN_GAP-(Date.now()-anilistLastStart));
   if(wait>0)await waitMs(wait);
+  if(anilistBlockedUntil>Date.now())throw new Error('AniList in pausa di protezione fino a '+new Date(anilistBlockedUntil).toLocaleTimeString('it-IT')+'. Uso le fonti alternative.');
   anilistLastStart=Date.now();
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
   try{return await fetch(gqlEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});}
   finally{clearTimeout(timer);}
  });
  anilistQueue=task.catch(()=>{});return task;
 }
 async function anilistQuery(query,variables={}){
- const cacheKey=JSON.stringify([query,variables]),cached=readAniListCache(cacheKey);
- if(cached&&Date.now()-cached.at<ANILIST_CACHE_TTL)return cached.data;
- let lastError;
- for(let attempt=0;attempt<2;attempt++){
+ const cacheKey=JSON.stringify([query,variables]),cached=readAniListCache(cacheKey),now=Date.now();
+ if(cached&&now-cached.at<ANILIST_CACHE_TTL)return cached.data;
+ if(cached&&now<readCircuit(ANILIST_CIRCUIT_KEY))return cached.data;
+ const flightKey='anilist:'+cacheKey;if(apiFlights.has(flightKey))return apiFlights.get(flightKey);
+ const work=(async()=>{
+  let lastError;
   try{
    const res=await queuedAniListFetch({query,variables});
    let data=null;try{data=await res.json();}catch{}
    const gqlError=data?.errors?.[0],status=Number(gqlError?.status||res.status);
-   if(status===429||res.status===429){const retry=Math.max(60,Number(res.headers.get('Retry-After'))||60);anilistBlockedUntil=Date.now()+retry*1000;throw new Error('AniList sta limitando temporaneamente le richieste. Attendo circa '+Math.ceil(retry/60)+' minuto/i prima di riprovare.');}
-   if(status===403||res.status===403)throw new Error('AniList ha temporaneamente rifiutato l’accesso (HTTP 403). Non continuo a inviare richieste per evitare un blocco.');
+   if(status===429||res.status===429){const retry=Math.max(60000,parseRetryAfter(res.headers.get('Retry-After')));anilistBlockedUntil=Date.now()+retry;writeCircuit(ANILIST_CIRCUIT_KEY,anilistBlockedUntil,'429');throw new Error('AniList ha raggiunto il limite: pausa automatica e uso delle fonti alternative.');}
+   if(status===403||res.status===403){anilistBlockedUntil=Date.now()+15*60*1000;writeCircuit(ANILIST_CIRCUIT_KEY,anilistBlockedUntil,'403');throw new Error('AniList ha rifiutato temporaneamente l’accesso: pausa di protezione attivata.');}
+   if(res.status>=500){anilistBlockedUntil=Date.now()+60*1000;writeCircuit(ANILIST_CIRCUIT_KEY,anilistBlockedUntil,'server');throw new Error('AniList sta avendo problemi al server: passo alle fonti alternative.');}
    if(!res.ok)throw new Error('AniList non disponibile (HTTP '+res.status+').');
    if(data?.errors?.length)throw new Error(data.errors.map(x=>x.message).filter(Boolean).join(' · ')||'AniList ha rifiutato la richiesta');
    if(!data?.data)throw new Error('Risposta AniList incompleta.');
    writeAniListCache(cacheKey,data.data);return data.data;
-  }catch(err){lastError=err;if(/429|403|limitat|rifiutato/i.test(err.message||''))break;if(attempt===0)await waitMs(2500);}
- }
- // Se il servizio non risponde, mostra i dati precedenti invece di lasciare la pagina vuota.
- if(cached?.data)return cached.data;
- if(lastError?.name==='AbortError')throw new Error('AniList impiega troppo tempo a rispondere. I dati non sono disponibili offline. Riprova più tardi.');
- if(lastError instanceof TypeError)throw new Error('Connessione ad AniList non riuscita. Controlla la rete e riprova.');
- throw lastError||new Error('AniList temporaneamente non disponibile.');
+  }catch(err){
+   lastError=err;
+   if(err?.name==='AbortError'||err instanceof TypeError){anilistBlockedUntil=Math.max(anilistBlockedUntil,Date.now()+45*1000);writeCircuit(ANILIST_CIRCUIT_KEY,anilistBlockedUntil,'network');}
+   if(cached?.data&&Date.now()-cached.at<ANILIST_STALE_MAX)return cached.data;
+   if(err?.name==='AbortError')throw new Error('AniList non risponde: attivo temporaneamente le fonti alternative.');
+   if(err instanceof TypeError)throw new Error('Connessione AniList non disponibile: attivo le fonti alternative.');
+   throw lastError;
+  }
+ })();
+ apiFlights.set(flightKey,work);try{return await work;}finally{apiFlights.delete(flightKey);}
 }
-// Fonti alternative indipendenti: Kitsu (API JSON:API pubblica) e Shikimori (REST pubblico).
-// Jikan NON viene usata: il servizio pubblico è stato dismesso il 1 ottobre 2026.
-const KITSU_BASE='https://kitsu.io/api/edge';
-const KITSU_CACHE_KEY='anime-diary-kitsu-cache-v59';
-const KITSU_TTL=12*60*60*1000;
-const SHIKI_BASE='https://shikimori.one/api';
-function cacheRead(key){try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x;}catch{return {};}}
+// Fonti alternative indipendenti. Anche queste hanno code, deduplicazione e circuit breaker:
+// il fallback non deve diventare una raffica di richieste verso un altro provider.
+const KITSU_BASE='https://kitsu.io/api/edge',KITSU_CACHE_KEY='anime-diary-kitsu-cache-v68',KITSU_TTL=12*60*60*1000;
+const SHIKI_BASE='https://shikimori.one/api',SHIKI_CACHE_KEY='anime-diary-shikimori-cache-v68';
+migrateApiCache('anime-diary-kitsu-cache-v59',KITSU_CACHE_KEY);migrateApiCache('anime-diary-shikimori-cache-v59',SHIKI_CACHE_KEY);
+const providerState={kitsu:{queue:Promise.resolve(),last:0,gap:1500,key:'anime-diary-kitsu-circuit-v60'},shiki:{queue:Promise.resolve(),last:0,gap:1800,key:'anime-diary-shiki-circuit-v60'}};
+function cacheRead(key){try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x&&typeof x==='object'?x:{};}catch{return {};}}
 function cacheWrite(key,obj){try{localStorage.setItem(key,JSON.stringify(obj));}catch{}}
+function queueProviderFetch(provider,url,headers={}){
+ const st=providerState[provider],flightKey=provider+':'+url;if(apiFlights.has(flightKey))return apiFlights.get(flightKey);
+ const task=st.queue.then(async()=>{
+  const blocked=readCircuit(st.key);if(blocked>Date.now())throw new Error(provider+' in pausa temporanea per protezione.');
+  const wait=st.gap-(Date.now()-st.last);if(wait>0)await waitMs(wait);
+  if(readCircuit(st.key)>Date.now())throw new Error(provider+' in pausa temporanea per protezione.');
+  st.last=Date.now();const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+   const res=await fetch(url,{headers:{Accept:'application/vnd.api+json, application/json',...headers},signal:ctrl.signal,cache:'no-store'});
+   if(res.status===429){const pause=Math.max(60000,parseRetryAfter(res.headers.get('Retry-After')));writeCircuit(st.key,Date.now()+pause,'429');throw new Error(provider+' ha richiesto una pausa.');}
+   if(res.status===403){writeCircuit(st.key,Date.now()+10*60*1000,'403');throw new Error(provider+' ha rifiutato temporaneamente l’accesso.');}
+   if(res.status>=500){writeCircuit(st.key,Date.now()+60000,'server');throw new Error(provider+' temporaneamente non disponibile.');}
+   if(!res.ok)throw new Error(provider+' HTTP '+res.status);
+   return await res.json();
+  }catch(e){if(e?.name==='AbortError'||e instanceof TypeError)writeCircuit(st.key,Date.now()+45000,'network');throw e;}
+  finally{clearTimeout(timer);}
+ });
+ st.queue=task.catch(()=>{});apiFlights.set(flightKey,task);task.finally(()=>apiFlights.delete(flightKey)).catch(()=>{});return task;
+}
 async function cachedJson(url,key,ttl=KITSU_TTL,headers={}){
- const store=cacheRead(key),hit=store[url];if(hit&&Date.now()-hit.at<ttl)return hit.data;
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),11000);
- try{const res=await fetch(url,{headers:{Accept:'application/vnd.api+json, application/json',...headers},signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const data=await res.json();store[url]={at:Date.now(),data};const entries=Object.entries(store).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,70);cacheWrite(key,Object.fromEntries(entries));return data;}
- catch(error){if(hit?.data)return hit.data;throw error;}
- finally{clearTimeout(timer);}
+ const store=cacheRead(key),hit=store[url],provider=url.startsWith(KITSU_BASE)?'kitsu':'shiki';
+ if(hit?.data&&Date.now()-hit.at<ttl)return hit.data;
+ try{const data=await queueProviderFetch(provider,url,headers);store[url]={at:Date.now(),data};const entries=Object.entries(store).sort((a,b)=>(b[1]?.at||0)-(a[1]?.at||0)).slice(0,100);cacheWrite(key,Object.fromEntries(entries));return data;}
+ catch(error){if(hit?.data&&Date.now()-hit.at<30*24*60*60*1000)return hit.data;throw error;}
 }
 function kitsuTitle(a){const t=a?.attributes?.titles||{};return t.en||t.en_jp||a?.attributes?.canonicalTitle||a?.attributes?.slug||'Anime';}
-function kitsuToMedia(a){const x=a?.attributes||{},title=kitsuTitle(a),poster=x.posterImage||{},cover=poster.large||poster.medium||poster.small||'';return {id:'kitsu-'+a.id,_source:'Kitsu',title:{english:x.titles?.en||x.canonicalTitle||title,romaji:x.titles?.en_jp||title,native:x.titles?.ja_jp||''},description:x.synopsis||'',genres:[],episodes:x.episodeCount||0,duration:Number(x.episodeLength)||0,format:({TV:'TV',movie:'MOVIE',OVA:'OVA',ONA:'ONA',special:'SPECIAL'}[String(x.subtype||'').toUpperCase()]||'TV'),status:({finished:'FINISHED',current:'RELEASING',upcoming:'NOT_YET_RELEASED'}[x.status]||'UNKNOWN'),seasonYear:x.startDate?Number(String(x.startDate).slice(0,4)):null,startDate:{year:x.startDate?Number(String(x.startDate).slice(0,4)):null},averageScore:x.averageRating?Math.round(Number(x.averageRating)*10):null,popularity:x.userCount||0,coverImage:{extraLarge:cover,large:cover,medium:poster.small||cover},externalLinks:[],relations:{edges:[]},studios:{nodes:[]},tags:[],_kitsuId:a.id,_kitsuAttrs:x};}
+function kitsuToMedia(a){const x=a?.attributes||{},title=kitsuTitle(a),poster=x.posterImage||{},cover=poster.large||poster.medium||poster.small||'';return {id:'kitsu-'+a.id,_source:'Kitsu',title:{english:x.titles?.en||x.canonicalTitle||title,romaji:x.titles?.en_jp||title,native:x.titles?.ja_jp||''},description:x.synopsis||'',genres:[],episodes:x.episodeCount||0,duration:Number(x.episodeLength)||0,format:({TV:'TV',movie:'MOVIE',OVA:'OVA',ONA:'ONA',special:'SPECIAL'}[String(x.subtype||'').toUpperCase()]||'TV'),status:({finished:'FINISHED',current:'RELEASING',upcoming:'NOT_YET_RELEASED'}[x.status]||'UNKNOWN'),seasonYear:x.startDate?Number(String(x.startDate).slice(0,4)):null,startDate:{year:x.startDate?Number(String(x.startDate).slice(0,4)):null},averageScore:x.averageRating?Math.max(0,Math.min(100,Math.round(Number(x.averageRating)))):null,popularity:x.userCount||0,coverImage:{extraLarge:cover,large:cover,medium:poster.small||cover},externalLinks:[],relations:{edges:[]},studios:{nodes:[]},tags:[],_kitsuId:a.id,_kitsuAttrs:x};}
 async function kitsuList(path){const d=await cachedJson(KITSU_BASE+path,KITSU_CACHE_KEY);return (d.data||[]).map(kitsuToMedia);}
 async function kitsuSearch(term,limit=20){const q=new URLSearchParams({'filter[text]':term,'page[limit]':String(limit),'sort':'-userCount'});return kitsuList('/anime?'+q.toString());}
 function shikimoriToMedia(a){return {id:'shiki-'+a.id,_source:'Shikimori',title:{english:a.name||a.russian,romaji:a.name||a.russian,native:''},description:a.description||'',genres:(a.genres||[]).map(g=>g.russian||g.name).filter(Boolean),episodes:a.episodes||0,duration:a.duration||0,format:String(a.kind||'tv').toUpperCase()==='MOVIE'?'MOVIE':'TV',status:a.status==='released'?'FINISHED':a.status==='ongoing'?'RELEASING':'UNKNOWN',seasonYear:a.aired_on?Number(a.aired_on.slice(0,4)):null,startDate:{year:a.aired_on?Number(a.aired_on.slice(0,4)):null},coverImage:{extraLarge:a.image?.original?('https://shikimori.one'+a.image.original):'',large:a.image?.original?('https://shikimori.one'+a.image.original):'',medium:a.image?.preview?('https://shikimori.one'+a.image.preview):''},averageScore:a.score?Math.round(Number(a.score)*10):null,popularity:a.ranked||0,externalLinks:[],relations:{edges:[]},studios:{nodes:[]},tags:[],_shikiId:a.id};}
-async function shikimoriList(path){const d=await cachedJson(SHIKI_BASE+path,'anime-diary-shikimori-cache-v59',12*60*60*1000);return (Array.isArray(d)?d:[]).map(shikimoriToMedia);}
+async function shikimoriList(path){const d=await cachedJson(SHIKI_BASE+path,SHIKI_CACHE_KEY,12*60*60*1000);return (Array.isArray(d)?d:[]).map(shikimoriToMedia);}
 async function alternateTrending(){try{const a=await kitsuList('/trending/anime?page[limit]=18');if(a.length)return a;}catch(e){}return await shikimoriList('/animes?limit=18&order=popularity');}
 async function alternateSearch(term){try{const a=await kitsuSearch(term,20);if(a.length)return a;}catch(e){}return await shikimoriList('/animes?limit=20&search='+encodeURIComponent(term));}
 async function alternateGenre(genre,page=1){const aliases={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Science Fiction','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};const url=KITSU_BASE+'/genres?filter[name]='+encodeURIComponent(aliases[genre]||genre);const gd=await cachedJson(url,KITSU_CACHE_KEY);const genreId=gd.data?.[0]?.id;if(!genreId)return [];const q=new URLSearchParams({'filter[genres]':genreId,'sort':'-userCount','page[limit]':'20','page[offset]':String((page-1)*20)});const d=await cachedJson(KITSU_BASE+'/anime?'+q.toString(),KITSU_CACHE_KEY);return (d.data||[]).map(kitsuToMedia).map(m=>({...m,genres:[aliases[genre]||genre]}));}
 
 // Campi leggeri per le liste: i dettagli e le relazioni vengono richiesti solo aprendo una scheda.
-const discoveryFields=`id title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium}`;
+const discoveryFields=`id idMal title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium}`;
 const detailFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}`;
 function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.native||'Titolo non disponibile'}
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
@@ -1004,110 +1032,229 @@ async function translatePlotToItalian(text){
  }catch(e){/* segnala il problema finale senza mascherarlo da trama */}
  return 'I servizi di traduzione non rispondono. Riprova più tardi: la trama originale è disponibile nei dati AniList.';
 }
-async function fillMissingEpisodeCounts(list,limit=8){
- const missing=(list||[]).filter(a=>!(Number(a.episodes)>0)).slice(0,limit);
- for(const item of missing){try{const title=discoveryTitle(item);if(!title||title==='Titolo non disponibile')continue;const matches=await kitsuSearch(title,8);const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const target=norm(title);const match=matches.find(m=>{const t=norm(discoveryTitle(m));return t===target||t.includes(target)||target.includes(t);});if(match&&Number(match.episodes)>0){item.episodes=Number(match.episodes);if(!Number(item.duration)&&Number(match.duration)>0)item.duration=Number(match.duration);item._episodeSource='Kitsu';}}catch(e){}}
+function episodeMatchKey(value){
+ return String(value||'').toLowerCase()
+  .replace(/\[[^\]]*\]|\([^)]*\)/g,' ')
+  .replace(/\b(season|saison|stagione|part|cour|tv)\s*(one|two|three|four|five|six|seven|eight|nine|ten|\d+|i{1,3}|iv|v)?\b/g,' ')
+  .replace(/\b(19|20)\d{2}\b/g,' ')
+  .replace(/[^a-z0-9]+/g,' ').trim();
+}
+function episodeMatch(item,candidates){
+ const title=discoveryTitle(item),key=episodeMatchKey(title),year=franchiseYear(item);
+ if(!key)return null;
+ const titles=a=>[a?.title?.english,a?.title?.romaji,a?.title?.native,a?._kitsuAttrs?.canonicalTitle,a?._kitsuAttrs?.titles?.en,a?._kitsuAttrs?.titles?.en_jp,a?.name,a?.russian].filter(Boolean);
+ let best=null,bestScore=0;
+ for(const c of candidates||[]){
+  if(!(Number(c?.episodes)>0)||c.format==='MOVIE')continue;
+  const keys=titles(c).map(episodeMatchKey).filter(Boolean);
+  let score=0;
+  if(keys.includes(key))score=100;
+  else if(keys.some(k=>k===key+' '+''))score=95;
+  else if(keys.some(k=>k.startsWith(key+' ')||key.startsWith(k+' ')))score=75;
+  if(!score)continue;
+  const cy=franchiseYear(c);if(year&&cy&&Math.abs(year-cy)>7)continue;
+  if(year&&cy)score-=Math.min(15,Math.abs(year-cy));
+  if(score>bestScore){best=c;bestScore=score;}
+ }
+ return bestScore>=70?best:null;
+}
+function exactEpisodeMatch(item,candidates){
+ const key=episodeMatchKey(discoveryTitle(item)),year=franchiseYear(item);if(!key)return null;
+ const getTitles=a=>[a?.title?.english,a?.title?.romaji,a?.title?.native,a?._kitsuAttrs?.canonicalTitle,a?._kitsuAttrs?.titles?.en,a?._kitsuAttrs?.titles?.en_jp,a?.name,a?.russian].filter(Boolean);
+ let best=null;
+ for(const c of candidates||[]){
+  if(!(Number(c?.episodes)>0)||c.format==='MOVIE')continue;
+  if(!getTitles(c).some(t=>episodeMatchKey(t)===key))continue;
+  const cy=franchiseYear(c);if(year&&cy&&Math.abs(year-cy)>2)continue;
+  if(!best||Number(c.episodes)>Number(best.episodes))best=c;
+ }
+ return best;
+}
+// Cross-provider identity: AniList's stable media ID is retained locally, while
+// idMal lets Kitsu map the exact same anime record without relying on title similarity.
+async function kitsuByExternalId(site,externalId){
+ if(!externalId)return null;
+ const params=new URLSearchParams({'filter[externalSite]':site,'filter[externalId]':String(externalId),'include':'item'});
+ const url=KITSU_BASE+'/mappings?'+params.toString();
+ const d=await cachedJson(url,KITSU_CACHE_KEY,7*24*60*60*1000);
+ const mapping=(d.data||[])[0];
+ const itemId=mapping?.relationships?.item?.data?.id;
+ if(!itemId)return null;
+ const included=(d.included||[]).find(x=>x.type==='anime'&&String(x.id)===String(itemId));
+ if(included)return kitsuToMedia(included);
+ const detail=await cachedJson(KITSU_BASE+'/anime/'+encodeURIComponent(itemId),KITSU_CACHE_KEY,7*24*60*60*1000);
+ return detail?.data?kitsuToMedia(detail.data):null;
+}
+async function lookupEpisodeCountByIdentity(item){
+ // The mapping is authoritative only when it points to the same AniList/MAL record.
+ try{
+  const byAniList=await kitsuByExternalId('anilist/anime',item?.id);
+  if(byAniList&&Number(byAniList.episodes)>0)return {...byAniList,_episodeSource:'Kitsu · ID AniList'};
+ }catch(e){}
+ try{
+  const mal=Number(item?.idMal)||0;
+  if(mal){const byMal=await kitsuByExternalId('myanimelist/anime',mal);if(byMal&&Number(byMal.episodes)>0)return {...byMal,_episodeSource:'Kitsu · ID MyAnimeList'};}
+ }catch(e){}
+ return null;
+}
+async function lookupEpisodeCount(item,strict=false){
+ const title=discoveryTitle(item);if(!title||title==='Titolo non disponibile')return null;
+ // Prefer a cross-provider ID mapping: it distinguishes remakes with identical titles.
+ const identified=await lookupEpisodeCountByIdentity(item);
+ if(identified)return identified;
+ // If no crosswalk exists, accept only an exact title + compatible release year.
+ // Do not use fuzzy/prefix matches for episode counts: false matches are worse than unknown.
+ try{const matches=await kitsuSearch(title,20);const match=exactEpisodeMatch(item,matches);if(match)return {...match,_episodeSource:'Kitsu · titolo/anno esatti'};}catch(e){}
+ try{const matches=await shikimoriList('/animes?limit=20&search='+encodeURIComponent(title));const match=exactEpisodeMatch(item,matches);if(match)return {...match,_episodeSource:'Shikimori · titolo/anno esatti'};}catch(e){}
+ return null;
+}
+async function fillMissingEpisodeCounts(list,limit=30){
+ // A positive number is not automatically trustworthy: long-running shows can
+ // arrive with a placeholder count (for example 1) and were previously skipped.
+ const needsAudit=a=>{
+  const n=Number(a?.episodes)||0;
+  return n<=0 || (n<=2 && a?.format==='TV' && a?.status==='RELEASING');
+ };
+ const queue=(list||[]).filter(needsAudit).slice(0,Math.max(0,limit));
+ for(const item of queue){
+  try{
+   const current=Number(item.episodes)||0,strict=current>0;
+   const match=await lookupEpisodeCount(item,strict);
+   if(match&&Number(match.episodes)>current){
+    item.episodes=Number(match.episodes);
+    if(!Number(item.duration)&&Number(match.duration)>0)item.duration=Number(match.duration);
+    item._episodeSource=match._episodeSource;
+   }
+  }catch(e){/* conserva il dato originale: non inventa episodi */}
+ }
  return list;
 }
+
 function animeCard(a,meta={}){
  const title=meta.title||discoveryTitle(a),cover=discoveryCover(a);
  const status=meta.status||a.status,statusLabel=({FINISHED:'CONCLUSO',RELEASING:'IN CORSO',NOT_YET_RELEASED:'IN ARRIVO',CANCELLED:'INTERROTTO',HIATUS:'IN PAUSA'})[status]||'';
  const statusClass=status==='RELEASING'?'releasing':status==='NOT_YET_RELEASED'?'pending':'';
- const episodeCount=Number(meta.episodes??a.episodes)||0;const episodeMeta=meta.movie?`Film · ${meta.runtime||'durata n.d.'}`:`${episodeCount?episodeCount+' episodi':'Episodi non disponibili'}${meta.seasons>1?` · ${meta.seasons} stagioni`:''}`;
- return `<button class="discover-anime" type="button" data-anime-detail="${a.id}">${cover?`<img src="${escape(cover)}" alt="Copertina ${escape(title)}" loading="lazy">`:'<div class="discover-loading">Copertina</div>'}${statusLabel?`<span class="discover-status ${statusClass}">${statusLabel}</span>`:''}${a.averageScore?`<span class="discover-score">★ ${a.averageScore}%</span>`:''}<span class="discover-card-title">${escape(title)}<small style="display:block;opacity:.72;font-size:10px;margin-top:3px">${escape(episodeMeta)}</small></span></button>`
+ const episodeCount=Number(meta.episodes??a.episodes)||0;const episodeMeta=meta.movie?`Film · ${meta.runtime||'durata n.d.'}`:`${episodeCount?episodeCount+' episodi':'Episodi non disponibili'}${meta.seasons>1?` · ${meta.seasons} stagioni`:''}`;const score=Number(a.averageScore);const scoreLabel=Number.isFinite(score)&&score>0?Math.max(0,Math.min(100,Math.round(score))):0;
+ return `<button class="discover-anime" type="button" data-anime-detail="${a.id}">${cover?`<img src="${escape(cover)}" alt="Copertina ${escape(title)}" loading="lazy">`:'<div class="discover-loading">Copertina</div>'}${statusLabel?`<span class="discover-status ${statusClass}">${statusLabel}</span>`:''}${scoreLabel?`<span class="discover-score">★ ${scoreLabel}%</span>`:''}<span class="discover-card-title">${escape(title)}<small style="display:block;opacity:.72;font-size:10px;margin-top:3px">${escape(episodeMeta)}</small></span></button>`
 }
 function franchiseTitleKey(value){
  return String(value||'').toLowerCase().replace(/\([^)]*\)/g,' ')
   .replace(/\b(final season|final|season|seasonal|part|cour|chapter|arc)\s*(one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+|i{1,3}|iv|v)?\b/g,' ')
   .replace(/\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g,' ')
+  .replace(/\b(part|cour)\s*(one|two|three|four|five|six|seven|eight|nine|ten|[0-9]+)\b/g,' ')
   .replace(/[^a-z0-9]+/g,' ').trim();
 }
+function franchiseYear(item){
+ return Number(item?.startDate?.year||item?.seasonYear||0);
+}
+function isLikelyRemakePair(a,b){
+ const keyA=franchiseTitleKey(discoveryTitle(a)),keyB=franchiseTitleKey(discoveryTitle(b));
+ if(!keyA||keyA!==keyB)return false;
+ const yearA=franchiseYear(a),yearB=franchiseYear(b);
+ // Same base title produced again many years later is presumed to be a
+ // remake/reboot, not another season. This deliberately favors separation.
+ return yearA>0&&yearB>0&&Math.abs(yearA-yearB)>=8;
+}
+function franchiseRelationAllowed(type,a,b){
+ // Alternative versions, adaptations, source links and side stories are not
+ // season continuity. In particular this keeps Hunter x Hunter (1999) apart
+ // from Hunter x Hunter (2011), and FMA 2003 apart from Brotherhood.
+ if(['ALTERNATIVE','ADAPTATION','SOURCE','SIDE_STORY','SUMMARY','COMPILATION','CONTAINS','OTHER'].includes(type))return false;
+ if(!['PREQUEL','SEQUEL','PARENT'].includes(type))return false;
+ if(isLikelyRemakePair(a,b))return false;
+ return true;
+}
 async function expandFranchiseGraph(seedItems){
- const records=new Map(),edges=[],pending=new Set();
+ const records=new Map(),edges=[],pending=new Set(),queried=new Set();
  const add=n=>{if(!n?.id||n.format!=='TV')return;const id=Number(n.id);if(!records.has(id))records.set(id,n);};
- seedItems.forEach(n=>{add(n);(n.relations?.edges||[]).forEach(e=>{if(!e.node||e.node.format!=='TV'||!['PREQUEL','SEQUEL','PARENT'].includes(e.relationType))return;add(e.node);pending.add(Number(e.node.id));});});
- seedItems.forEach(n=>{(n.relations?.edges||[]).forEach(e=>{if(e.node?.format==='TV'&&['PREQUEL','SEQUEL','PARENT'].includes(e.relationType)){const a=Number(n.id),b=Number(e.node.id);if(e.relationType==='PREQUEL')edges.push([b,a]);else if(e.relationType==='SEQUEL')edges.push([a,b]);else edges.push([b,a]);}});});
- // Walk the complete connected PREQUEL/SEQUEL/PARENT graph in batches.
- // This avoids a fixed "two seasons deep" limit and deduplicates IDs before querying.
- const queried=new Set(seedItems.map(n=>Number(n.id)));
- let rounds=0;
- while(pending.size&&rounds++<30){
+ const connect=(a,b,type)=>{
+  if(!a?.id||!b?.id||a.format!=='TV'||b.format!=='TV'||!franchiseRelationAllowed(type,a,b))return;
+  add(a);add(b);const x=Number(a.id),y=Number(b.id);
+  if(type==='PREQUEL')edges.push([y,x]);
+  else if(type==='SEQUEL')edges.push([x,y]);
+  else edges.push([x,y]);
+  if(!queried.has(y))pending.add(y);
+ };
+ seedItems.forEach(n=>{add(n);queried.add(Number(n.id));});
+ seedItems.forEach(n=>(n.relations?.edges||[]).forEach(e=>connect(n,e.node,e.relationType)));
+ // Follow every discovered TV relation, not just the first season or the
+ // entries present on the initial popularity pages. IDs are deduplicated.
+ let requests=0;
+ while(pending.size&&requests<60){
   const batch=[...pending].filter(id=>!queried.has(id)).slice(0,40);
   batch.forEach(id=>{pending.delete(id);queried.add(id);});
   if(!batch.length)break;
+  requests++;
   const ids=batch.join(',');
   const q=`query{Page(page:1,perPage:50){media(id_in:[${ids}],type:ANIME){id title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium} relations{edges{relationType node{id title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium}}}}}}}`;
   const data=await anilistQuery(q),found=data.Page?.media||[];
-  found.forEach(n=>{
-   add(n);
-   (n.relations?.edges||[]).forEach(e=>{
-    const other=e.node;if(!other?.id||other.format!=='TV'||!['PREQUEL','SEQUEL','PARENT'].includes(e.relationType))return;
-    add(other);const a=Number(n.id),b=Number(other.id);
-    edges.push(e.relationType==='PREQUEL'?[b,a]:[a,b]);
-    if(!queried.has(b))pending.add(b);
-   });
-  });
+  found.forEach(n=>{add(n);(n.relations?.edges||[]).forEach(e=>connect(n,e.node,e.relationType));});
  }
+ // Union-find over every fetched node. Completeness is evaluated per franchise,
+ // not globally: one very large franchise (e.g. One Piece) must not hide every
+ // other anime merely because the shared request budget was reached. Only connected components containing
+ // at least one catalog seed are shown; each AniList ID contributes once.
  const parent=new Map([...records.keys()].map(id=>[id,id]));
- const find=id=>{let p=parent.get(id);if(p!==id){p=find(p);parent.set(id,p);}return p;};
+ const find=id=>{let p=parent.get(id);if(p===undefined)return null;if(p!==id){p=find(p);parent.set(id,p);}return p;};
  edges.forEach(([a,b])=>{if(!parent.has(a)||!parent.has(b))return;const x=find(a),y=find(b);if(x!==y)parent.set(y,x);});
- const groups=new Map();
- seedItems.forEach(n=>{
-  if(n.format!=='TV'||!Number(n.episodes))return;
-  const id=Number(n.id),root=find(id);
-  if(!groups.has(root))groups.set(root,new Set());
-  groups.get(root).add(id);
- });
+ const seedRoots=new Set(seedItems.filter(n=>n.format==='TV'&&Number(n.episodes)>0).map(n=>find(Number(n.id))).filter(x=>x!==null));
+ const incompleteRoots=new Set([...pending].filter(id=>!queried.has(id)).map(id=>find(Number(id))).filter(x=>x!==null));
+ const components=new Map();
+ for(const n of records.values()){
+  const root=find(Number(n.id));if(root===null||!seedRoots.has(root)||!(Number(n.episodes)>0))continue;
+  if(!components.has(root))components.set(root,new Map());components.get(root).set(Number(n.id),n);
+ }
  const output=[];
- groups.forEach(ids=>{
-  const component=[...records.values()].filter(n=>ids.has(Number(n.id))||[...ids].some(id=>find(id)===find(Number(n.id))));
-  const unique=[...new Map(component.filter(n=>Number(n.episodes)>0).map(n=>[Number(n.id),n])).values()];
-  if(!unique.length)return;
-  const inEdges=new Set(edges.filter(([a,b])=>unique.some(n=>Number(n.id)===a)&&unique.some(n=>Number(n.id)===b)).map(e=>e[1]));
-  const roots=unique.filter(n=>!inEdges.has(Number(n.id)));
-  const sorted=[...unique].sort((a,b)=>(a.startDate?.year||a.seasonYear||9999)-(b.startDate?.year||b.seasonYear||9999)||Number(a.id)-Number(b.id));
-  let rootItem=roots.sort((a,b)=>(a.startDate?.year||a.seasonYear||9999)-(b.startDate?.year||b.seasonYear||9999))[0]||sorted[0];
-  // When relation metadata is partial, choose the earliest title variant, not a "Season 2/Final Season" card.
+ components.forEach(map=>{
+  const unique=[...map.values()];if(!unique.length)return;
+  const incoming=new Set(edges.filter(([a,b])=>map.has(a)&&map.has(b)).map(e=>e[1]));
+  const roots=unique.filter(n=>!incoming.has(Number(n.id)));
+  const chronological=(a,b)=>(a.startDate?.year||a.seasonYear||9999)-(b.startDate?.year||b.seasonYear||9999)||Number(a.id)-Number(b.id);
+  const sorted=[...unique].sort(chronological);
+  let rootItem=roots.sort(chronological)[0]||sorted[0];
+  // Prefer the original franchise title where available, while keeping
+  // separate numbered seasons / split cours under one logical season label.
   const key=franchiseTitleKey(discoveryTitle(rootItem));
-  const titleMatches=unique.filter(n=>franchiseTitleKey(discoveryTitle(n))===key);
-  if(titleMatches.length)rootItem=titleMatches.sort((a,b)=>(a.startDate?.year||a.seasonYear||9999)-(b.startDate?.year||b.seasonYear||9999))[0];
-  const total=unique.reduce((s,n)=>s+Number(n.episodes||0),0);
+  const sameTitle=unique.filter(n=>franchiseTitleKey(discoveryTitle(n))===key);
+  if(sameTitle.length)rootItem=sameTitle.sort(chronological)[0];
+  const logicalSeasons=new Set(unique.map(n=>franchiseTitleKey(discoveryTitle(n))).filter(Boolean));
+  const total=unique.reduce((sum,n)=>sum+Number(n.episodes||0),0);
   const status=unique.some(n=>n.status==='RELEASING')?'RELEASING':unique.every(n=>n.status==='FINISHED')?'FINISHED':rootItem.status;
-  const seed=seedItems.find(n=>ids.has(Number(n.id)))||rootItem;
-  output.push({item:{...rootItem,coverImage:rootItem.coverImage||seed.coverImage},meta:{title:discoveryTitle(rootItem),episodes:total,seasons:unique.length,status,franchiseIds:unique.map(n=>Number(n.id))}});
+  const seed=unique.find(n=>seedItems.some(s=>Number(s.id)===Number(n.id)))||rootItem;
+  output.push({item:{...rootItem,coverImage:rootItem.coverImage||seed.coverImage},meta:{title:discoveryTitle(rootItem),episodes:total,seasons:logicalSeasons.size,parts:unique.length,status,franchiseIds:unique.map(n=>Number(n.id)),graphComplete:!incompleteRoots.has(find(Number(rootItem.id)))}});
  });
  return output;
 }
 async function loadRecommendationFilter(kind){
  const grid=el('recommendAnimeGrid'),heading=el('recommendHeading'),count=el('recommendCount');if(!grid)return;
- const labels={short:'Anime brevi · fino a 8 ore',medium:'Anime medi · 8–20 ore',long:'Anime lunghi · oltre 20 ore'};
- const bounds={short:[0,480],medium:[480,1200],long:[1200,Infinity]};
- heading.textContent=labels[kind]||'Anime consigliati';count.textContent='';grid.innerHTML='<div class="discover-loading">Carico anime da AniList…</div>';
+ const labels={short:'Anime brevi · 1–24 episodi',medium:'Anime medi · 25–99 episodi',long:'Anime lunghi · 100+ episodi'};
+ const bounds={short:[1,24],medium:[25,99],long:[100,Infinity]};
+ heading.textContent=labels[kind]||'Anime consigliati';count.textContent='';grid.innerHTML='<div class="discover-loading">Raggruppo le stagioni e conto gli episodi…</div>';
  try{
-  const chosen=new Map();let page=1,hasNext=true,scanned=0;
-  // Pagine leggere, senza espandere in blocco tutte le relazioni delle saghe.
-  while(hasNext&&chosen.size<24&&page<=6){
-   const data=await anilistQuery(`query{Page(page:${page},perPage:50){pageInfo{hasNextPage} media(type:ANIME,format:TV,isAdult:false,sort:POPULARITY_DESC){${discoveryFields}}}}`);
-   const pg=data.Page||{},list=pg.media||[];scanned+=list.length;
-   for(const a of list){
-    const eps=Number(a.episodes)||0,mins=Number(a.duration)||0,total=eps*mins;
-    if(!eps||!mins)continue;
-    const valid=bounds[kind]?total>=bounds[kind][0]&&(bounds[kind][1]===Infinity?true:total<bounds[kind][1]):kind==='releasing'?a.status==='RELEASING':a.status==='FINISHED';
-    if(valid&&!chosen.has(String(a.id)))chosen.set(String(a.id),{...a,_totalMinutes:total});
-    if(chosen.size>=24)break;
-   }
-   hasNext=Boolean(pg.pageInfo?.hasNextPage);page++;
-   count.textContent=`Esamino il catalogo AniList · ${scanned} titoli controllati`;
+  const seeds=new Map();let page=1,hasNext=true,scanned=0;
+  // Pagine popolari con relazioni TV leggere: non scarichiamo schede complete.
+  while(hasNext&&seeds.size<250&&page<=5){
+   const q=`query{Page(page:${page},perPage:50){pageInfo{hasNextPage} media(type:ANIME,format:TV,isAdult:false,sort:POPULARITY_DESC){id title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium} relations{edges{relationType node{id title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium}}}}}}}`;
+   const data=await anilistQuery(q),pg=data.Page||{};scanned+=(pg.media||[]).length;
+   (pg.media||[]).forEach(a=>{if(a.id)seeds.set(Number(a.id),a);});hasNext=Boolean(pg.pageInfo?.hasNextPage);page++;
+   count.textContent=`Preparo il catalogo · ${scanned} titoli analizzati`;
   }
-  const result=await fillMissingEpisodeCounts([...chosen.values()],8);
-  grid.innerHTML=result.length?result.map(a=>animeCard(a,{title:discoveryTitle(a),episodes:a.episodes,seasons:1})).join(''):'<div class="discover-empty">Nessun anime trovato in questa fascia. Prova un’altra durata.</div>';
-  count.textContent=`${result.length} anime · durata stimata dagli episodi × minuti per episodio${hasNext?' · altri risultati disponibili':''}`;
- }catch(e){try{let arr=[];for(let off=0;off<60;off+=20){arr.push(...await kitsuList('/anime?sort=-userCount&page[limit]=20&page[offset]='+off));}const result=arr.filter(a=>{const mins=Number(a.episodes||0)*Number(a.duration||0),b=bounds[kind];return b?mins>=b[0]&&(b[1]===Infinity||mins<b[1]):false;}).slice(0,24);grid.innerHTML=result.length?'<div class="source-note">Catalogo alternativo · Kitsu</div>'+result.map(a=>animeCard(a,{title:discoveryTitle(a),episodes:a.episodes,seasons:1})).join(''):'<div class="discover-empty">Nessun risultato alternativo con durata nota. Prova un’altra fascia.</div>';count.textContent=result.length+' anime · fonte Kitsu · durata stimata';}catch(alt){grid.innerHTML='<div class="discover-error">AniList e fonti alternative non disponibili al momento.</div>';}}
+  // Expand linked prequel/sequel/parent TV entries and deduplicate by AniList ID.
+  const grouped=await expandFranchiseGraph([...seeds.values()]);
+  const limits=bounds[kind],result=grouped.filter(g=>{const n=Number(g.meta?.episodes)||0;return g.meta?.graphComplete!==false&&n>=limits[0]&&(limits[1]===Infinity||n<=limits[1]);})
+   .sort((a,b)=>(Number(b.meta.episodes)||0)-(Number(a.meta.episodes)||0)).slice(0,36);
+  grid.innerHTML=result.length?result.map(g=>animeCard(g.item,{...g.meta,episodes:g.meta.episodes})).join(''):'<div class="discover-empty">Nessun anime trovato in questa categoria tra i titoli analizzati.</div>';
+  count.textContent=`${result.length} serie · episodi TV sommati per relazioni AniList · ${scanned} titoli analizzati`; 
+ }catch(e){
+  console.warn('Catalogo per durata non completato:',e);
+  grid.innerHTML='<div class="discover-error">Non riesco a verificare tutte le stagioni in questo momento. Per evitare conteggi sbagliati non mostro risultati parziali. Riprova tra poco.</div>';
+  count.textContent='Conteggi completi non verificati';
+ }
 }
 async function loadTrending(){
  const box=el('trendingAnime');box.innerHTML='<div class="discover-loading">Cerco le serie più in tendenza…</div>';
- try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);const arr=await fillMissingEpisodeCounts(data.Page.media||[],8);box.innerHTML=arr.length?arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
- catch(e){try{const arr=await fillMissingEpisodeCounts(await alternateTrending(),8);box.innerHTML=arr.length?'<div class="source-note">Fonte alternativa · Kitsu / Shikimori</div>'+arr.map(animeCard).join(''):'<div class="discover-error">Catalogo alternativo momentaneamente vuoto.</div>';}catch(alt){box.innerHTML=`<div class="discover-error">AniList e cataloghi alternativi non raggiungibili. Riprova più tardi.</div><button class="discover-more" type="button" id="retryTrending">Riprova</button>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}}
+ try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);const arr=await fillMissingEpisodeCounts(data.Page.media||[],30);box.innerHTML=arr.length?arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
+ catch(e){try{const arr=await fillMissingEpisodeCounts(await alternateTrending(),30);box.innerHTML=arr.length?'<div class="source-note">Fonte alternativa · Kitsu / Shikimori</div>'+arr.map(animeCard).join(''):'<div class="discover-error">Catalogo alternativo momentaneamente vuoto.</div>';}catch(alt){box.innerHTML=`<div class="discover-error">AniList e cataloghi alternativi non raggiungibili. Riprova più tardi.</div><button class="discover-more" type="button" id="retryTrending">Riprova</button>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}}
 }
 const CHARACTER_FAV_KEY='anime-diary-character-favorites-v1';
 function readCharacterFavorites(){try{const v=JSON.parse(localStorage.getItem(CHARACTER_FAV_KEY)||'[]');return Array.isArray(v)?v:[];}catch{return[];}}
@@ -1187,7 +1334,7 @@ async function showAnimeDetail(id){
  try{
   let a;const sourceId=String(id);
   if(sourceId.startsWith('kitsu-')){const d=await cachedJson(KITSU_BASE+'/anime/'+sourceId.slice(6)+'?include=genres',KITSU_CACHE_KEY);a=kitsuToMedia(d.data);a.genres=(d.included||[]).filter(x=>x.type==='genres').map(x=>x.attributes?.name).filter(Boolean);}
-  else if(sourceId.startsWith('shiki-')){const d=await cachedJson(SHIKI_BASE+'/animes/'+encodeURIComponent(sourceId.slice(6)),'anime-diary-shikimori-cache-v59',12*60*60*1000);a=shikimoriToMedia(d);}
+  else if(sourceId.startsWith('shiki-')){const d=await cachedJson(SHIKI_BASE+'/animes/'+encodeURIComponent(sourceId.slice(6)),SHIKI_CACHE_KEY,12*60*60*1000);a=shikimoriToMedia(d);}
   else{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${detailFields}}}`,{id:Number(id)});a=data.Media;if(!a)throw new Error('Scheda anime non trovata.');}
   const title=discoveryTitle(a),cover=discoveryCover(a);
   const studio=a.studios?.nodes?.map(x=>x.name).filter(Boolean).join(', ')||'Non disponibile';

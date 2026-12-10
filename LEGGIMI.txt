@@ -42,3 +42,42 @@ VERSIONE 59 - AUDIT E CORREZIONI
 - I fallback Tendenze e Ricerca provano Shikimori anche quando Kitsu risponde correttamente ma senza risultati.
 - Migliorata la ricerca per genere alternativa Kitsu tramite identificativo del genere, invece di filtrare solo una pagina generica di 20 titoli.
 - Aggiornate le chiavi cache e la cache PWA alla V59. Dati personali invariati.
+
+
+VERSIONE 60 - PROTEZIONE API E CACHE RESILIENTE
+- AniList: intervallo minimo 3 secondi tra richieste (circa 20/minuto per questa app), deduplicazione delle richieste identiche e cache persistente.
+- Circuit breaker: pausa automatica per 429 (rispettando Retry-After), 403, errori server e problemi di rete; evita tentativi ripetuti che aumentano il carico.
+- Cache AniList stale-if-error fino a 7 giorni, se un risultato precedente esiste.
+- Kitsu e Shikimori: code separate, richieste identiche condivise, timeout, circuit breaker e cache stale-if-error fino a 30 giorni.
+- Cache V59 migrate alle nuove chiavi V61 quando presenti; dati personali invariati.
+- Cache PWA aggiornata alla V61.
+- Nota: i limiti sono locali all'installazione/browser; non controllano eventuali altri dispositivi o utenti che usano AniList.
+
+VERSIONE 62 - RAGGRUPPAMENTO STAGIONI E PARTI
+- Ricostruzione delle saghe tramite attraversamento ricorsivo delle relazioni AniList PREQUEL/SEQUEL/PARENT, con deduplicazione per ID.
+- Inclusione prudente di SIDE_STORY/ALTERNATIVE solo quando il titolo normalizzato coincide, per evitare di sommare spin-off non pertinenti.
+- Conteggio delle stagioni logiche: le parti/cour con lo stesso titolo base vengono unite nella stessa stagione (es. New World Part 1/2 e Science Future Cour 1/2/3).
+- Il totale episodi continua a sommare solo le opere TV collegate; gli speciali restano separati dal totale TV.
+- Catalogo iniziale ampliato da 150 a 250 titoli popolari; le saghe collegate vengono esplorate oltre le pagine iniziali.
+- Cache AniList, Kitsu, Shikimori e service worker aggiornate alla V63. Chiave dei dati personali invariata: otaku-diary-mobile-v2.
+- Nota: la copertura dipende dalle relazioni effettivamente pubblicate dai cataloghi; i servizi esterni e il catalogo live non sono stati verificati end-to-end in questa build.
+
+
+VERSIONE 64 - DISTINZIONE REMAKE E CONTINUITA
+- Le relazioni ALTERNATIVE, ADAPTATION, SOURCE e SIDE_STORY (oltre a riepiloghi/compilation e collegamenti generici) non vengono piu usate per sommare episodi nella stessa saga.
+- PREQUEL, SEQUEL e PARENT vengono mantenute solo se non emerge un probabile remake: stesso titolo base e distanza di almeno 8 anni tra le uscite vengono separati.
+- Obiettivo: Hunter x Hunter 1999 e Hunter x Hunter 2011 separati; Fullmetal Alchemist 2003 e Brotherhood separati; le stagioni collegate della stessa continuita restano raggruppate.
+- La regola e prudenziale: in caso di dubbio evita di sommare adattamenti alternativi.
+- Cache PWA aggiornata alla V64. Dati personali invariati: otaku-diary-mobile-v2.
+- Test locali: controllo sintattico JavaScript e archivio ZIP; le relazioni API live non sono state verificate end-to-end.
+
+
+VERSIONE 65 - CATALOGO ONE PIECE E COMPLETEZZA PER FRANCHISE
+- Corretto il controllo di completezza del grafo: un franchise molto grande o con relazioni ancora da esplorare non blocca più la visualizzazione di tutte le altre saghe.
+- La completezza viene valutata separatamente per ciascun gruppo. Le saghe con collegamenti non ancora verificati restano escluse dai conteggi presentati come completi, senza rendere indisponibili gli altri risultati.
+- Cache AniList, Kitsu, Shikimori e service worker aggiornati alla V65.
+- Dati personali: chiave otaku-diary-mobile-v2 invariata.
+
+Nota: il conteggio completo di One Piece dipende comunque dalle relazioni e dagli episodi pubblicati nei cataloghi esterni; non è stato possibile verificare le API live in questo controllo.
+
+V68: identificazione incrociata AniList/Kitsu tramite ID AniList e MyAnimeList; fallback per titolo solo con corrispondenza esatta e anno compatibile. Le corrispondenze fuzzy non vengono usate per sovrascrivere conteggi.
