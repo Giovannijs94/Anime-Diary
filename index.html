@@ -907,8 +907,8 @@ async function anilistQuery(query,variables={}){
 }
 // Fonti alternative indipendenti. Anche queste hanno code, deduplicazione e circuit breaker:
 // il fallback non deve diventare una raffica di richieste verso un altro provider.
-const KITSU_BASE='https://kitsu.io/api/edge',KITSU_CACHE_KEY='anime-diary-kitsu-cache-v68',KITSU_TTL=12*60*60*1000;
-const SHIKI_BASE='https://shikimori.one/api',SHIKI_CACHE_KEY='anime-diary-shikimori-cache-v68';
+const KITSU_BASE='https://kitsu.io/api/edge',KITSU_CACHE_KEY='anime-diary-kitsu-cache-v69',KITSU_TTL=12*60*60*1000;
+const SHIKI_BASE='https://shikimori.one/api',SHIKI_CACHE_KEY='anime-diary-shikimori-cache-v69';
 migrateApiCache('anime-diary-kitsu-cache-v59',KITSU_CACHE_KEY);migrateApiCache('anime-diary-shikimori-cache-v59',SHIKI_CACHE_KEY);
 const providerState={kitsu:{queue:Promise.resolve(),last:0,gap:1500,key:'anime-diary-kitsu-circuit-v60'},shiki:{queue:Promise.resolve(),last:0,gap:1800,key:'anime-diary-shiki-circuit-v60'}};
 function cacheRead(key){try{const x=JSON.parse(localStorage.getItem(key)||'{}');return x&&typeof x==='object'?x:{};}catch{return {};}}
@@ -1272,8 +1272,12 @@ async function loadForYou(){
  try{
   const source=completed[0],search=await anilistQuery(`query($q:String){Page(page:1,perPage:5){media(search:$q,type:ANIME,sort:SEARCH_MATCH){id title{english romaji native}coverImage{medium}}}}`,{q:source.name});
   const found=search.Page.media||[];if(!found.length)throw new Error('Titolo non trovato');
-  const media=found[0],data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native}coverImage{extraLarge large medium}averageScore}}}}}`,{id:media.id});
-  const rec=(data.Media.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,12);
+  const media=found[0],data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id idMal title{english romaji native}coverImage{extraLarge large medium}averageScore episodes format status seasonYear startDate{year month day} duration}}}}}`,{id:media.id});
+  let rec=(data.Media.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,12);
+  // Recommendation nodes previously requested only title/cover/score, so animeCard
+  // always received episodes=undefined and displayed 'Episodi non disponibili'.
+  // Request the episode metadata and run the same identity-based fallback used by Trending.
+  rec=await fillMissingEpisodeCounts(rec,12);
   box.innerHTML=rec.length?rec.map(animeCard).join(''):`<div class="discover-empty">AniList non ha ancora suggerimenti per ${escape(source.name)}.</div>`;
  }catch(e){try{const arr=await fillMissingEpisodeCounts(await kitsuSearch(completed[0].name,12),8);box.innerHTML=arr.length?'<div class="source-note">Suggerimenti alternativi · Kitsu</div>'+arr.slice(0,8).map(animeCard).join(''):'<div class="discover-empty">Consigli non disponibili per questo titolo.</div>';}catch(alt){box.innerHTML='<div class="discover-error">Consigli temporaneamente non disponibili: nessuna fonte ha risposto.</div>';}}
 }

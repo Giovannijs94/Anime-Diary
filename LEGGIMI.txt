@@ -80,4 +80,4 @@ VERSIONE 65 - CATALOGO ONE PIECE E COMPLETEZZA PER FRANCHISE
 
 Nota: il conteggio completo di One Piece dipende comunque dalle relazioni e dagli episodi pubblicati nei cataloghi esterni; non è stato possibile verificare le API live in questo controllo.
 
-V68: identificazione incrociata AniList/Kitsu tramite ID AniList e MyAnimeList; fallback per titolo solo con corrispondenza esatta e anno compatibile. Le corrispondenze fuzzy non vengono usate per sovrascrivere conteggi.
+V69: identificazione incrociata AniList/Kitsu tramite ID AniList e MyAnimeList; fallback per titolo solo con corrispondenza esatta e anno compatibile. Le corrispondenze fuzzy non vengono usate per sovrascrivere conteggi.
