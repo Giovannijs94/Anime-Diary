@@ -81,3 +81,14 @@ VERSIONE 65 - CATALOGO ONE PIECE E COMPLETEZZA PER FRANCHISE
 Nota: il conteggio completo di One Piece dipende comunque dalle relazioni e dagli episodi pubblicati nei cataloghi esterni; non è stato possibile verificare le API live in questo controllo.
 
 V69: identificazione incrociata AniList/Kitsu tramite ID AniList e MyAnimeList; fallback per titolo solo con corrispondenza esatta e anno compatibile. Le corrispondenze fuzzy non vengono usate per sovrascrivere conteggi.
+
+
+VERSIONE 70 - REGISTRO IDENTITA' ANIME E TOTALE CONTINUITA'
+- Aggiunto un registro locale centrale indicizzato da ID AniList, con alias MyAnimeList e ID Kitsu/Shikimori quando la fonte alternativa è utilizzata. Non si usa il titolo come chiave primaria.
+- Ogni scheda visualizzata registra i metadati disponibili: titoli, anno, formato, stato, episodi diretti, durata, generi, descrizione, copertina e fonte.
+- Quando il grafo delle relazioni è disponibile, vengono memorizzati gli ID delle opere TV collegate e il totale aggregato della continuità.
+- Il totale include solo opere TV collegate tramite PREQUEL, SEQUEL e PARENT; film e collegamenti ADAPTATION/ALTERNATIVE/SIDE_STORY non vengono sommati.
+- Migliorata la separazione delle versioni: oltre alla distanza temporale, vengono riconosciute etichette esplicite come Brotherhood/Remake/Reboot.
+- Consigliati per te, tendenze, stagione corrente e risultati per genere/tag possono arricchire i conteggi attraverso il grafo ID, con limite di richieste per contenere il carico API. Le schede dettagliate tentano il calcolo della continuità completa e indicano quando il dato non è verificato.
+- Cache AniList e Service Worker aggiornati alla V70. Chiave dei dati personali invariata: otaku-diary-mobile-v2.
+- Verifiche locali: ZIP, sintassi dei 6 script JavaScript, test sintetici di separazione Hunter x Hunter 1999/2011 e Fullmetal Alchemist/Brotherhood e collegamento sequel Dr. Stone. API live non verificate end-to-end.

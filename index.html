@@ -851,7 +851,7 @@ const discoverGenres=['Azione','Avventura','Commedia','Drammatico','Fantasy','Ho
 const genreApiNames={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Sci-Fi','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};
 let discoverLoaded=false,discoverPage=1,discoverGenre=null,discoverTag=null,discoverBusy=false;
 const gqlEndpoint='https://graphql.anilist.co';
-const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v67',ANILIST_CACHE_TTL=6*60*60*1000,ANILIST_STALE_MAX=7*24*60*60*1000;
+const ANILIST_CACHE_KEY='anime-diary-anilist-cache-v70',ANILIST_CACHE_TTL=6*60*60*1000,ANILIST_STALE_MAX=7*24*60*60*1000;
 const ANILIST_MIN_GAP=3000,ANILIST_CIRCUIT_KEY='anime-diary-anilist-circuit-v60';
 function migrateApiCache(oldKey,newKey){try{if(!localStorage.getItem(newKey)){const old=localStorage.getItem(oldKey);if(old)localStorage.setItem(newKey,old);}}catch{}}
 migrateApiCache('anime-diary-anilist-cache-v59',ANILIST_CACHE_KEY);
@@ -949,9 +949,42 @@ async function alternateSearch(term){try{const a=await kitsuSearch(term,20);if(a
 async function alternateGenre(genre,page=1){const aliases={'Azione':'Action','Avventura':'Adventure','Commedia':'Comedy','Drammatico':'Drama','Fantasy':'Fantasy','Horror':'Horror','Romance':'Romance','Fantascienza':'Science Fiction','Sport':'Sports','Mistero':'Mystery','Psicologico':'Psychological','Slice of Life':'Slice of Life','Soprannaturale':'Supernatural','Thriller':'Thriller','Musica':'Music','Mecha':'Mecha','Maghette':'Mahou Shoujo','Parodia':'Parody','Superpoteri':'Super Power','Militare':'Military','Storico':'Historical','Scolastico':'School','Demoni':'Demons','Spazio':'Space','Poliziesco':'Police','Vampiri':'Vampire','Arti marziali':'Martial Arts','Cucina':'Cooking','Bambini':'Kids','Ecchi':'Ecchi'};const url=KITSU_BASE+'/genres?filter[name]='+encodeURIComponent(aliases[genre]||genre);const gd=await cachedJson(url,KITSU_CACHE_KEY);const genreId=gd.data?.[0]?.id;if(!genreId)return [];const q=new URLSearchParams({'filter[genres]':genreId,'sort':'-userCount','page[limit]':'20','page[offset]':String((page-1)*20)});const d=await cachedJson(KITSU_BASE+'/anime?'+q.toString(),KITSU_CACHE_KEY);return (d.data||[]).map(kitsuToMedia).map(m=>({...m,genres:[aliases[genre]||genre]}));}
 
 // Campi leggeri per le liste: i dettagli e le relazioni vengono richiesti solo aprendo una scheda.
-const discoveryFields=`id idMal title{english romaji native} genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium}`;
-const detailFields=`id title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}`;
+const discoveryFields=`id idMal title{english romaji native} description(asHtml:false) genres episodes format status seasonYear startDate{year month day} duration averageScore popularity coverImage{extraLarge large medium} relations{edges{relationType node{id idMal title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium}}}}}`;
+const detailFields=`id idMal title{english romaji native} description(asHtml:false) genres tags{name rank isMediaSpoiler isGeneralSpoiler} episodes format status season seasonYear startDate{year month day} duration source averageScore meanScore popularity favourites trending coverImage{extraLarge large medium} bannerImage trailer{site id} rankings{rank type context year season format} externalLinks{site url type} studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt timeUntilAiring} relations{edges{relationType node{id title{english romaji native} format episodes status coverImage{medium}}}} characters(sort:ROLE,page:1,perPage:8){edges{role node{id name{full} image{large}}}} staff(sort:RELEVANCE,page:1,perPage:6){edges{role node{id name{full} image{large}}}} recommendations(sort:RATING_DESC){nodes{mediaRecommendation{id title{english romaji native} coverImage{medium} averageScore}}}`;
 function discoveryTitle(a){return a.title?.english||a.title?.romaji||a.title?.native||'Titolo non disponibile'}
+// Registro centrale d'identità: un record per opera, mai per semplice titolo.
+// La chiave primaria è AniList ID; gli ID esterni sono alias dello stesso record.
+const ANIME_IDENTITY_KEY='anime-diary-identity-registry-v70';
+function readAnimeIdentityRegistry(){try{const x=JSON.parse(localStorage.getItem(ANIME_IDENTITY_KEY)||'{}');return x&&typeof x==='object'?x:{};}catch{return {};}}
+function writeAnimeIdentity(record){
+ if(!record||!record.anilistId)return null;
+ const db=readAnimeIdentityRegistry(),id=String(record.anilistId),old=db[id]||{};
+ const merged={...old,...record,anilistId:Number(record.anilistId),updatedAt:Date.now()};
+ db[id]=merged;
+ if(merged.malId)db['mal:'+merged.malId]={anilistId:Number(record.anilistId),updatedAt:Date.now()};
+ if(merged.kitsuId)db['kitsu:'+merged.kitsuId]={anilistId:Number(record.anilistId),updatedAt:Date.now()};
+ const entries=Object.entries(db).sort((a,b)=>(b[1]?.updatedAt||0)-(a[1]?.updatedAt||0)).slice(0,1200);
+ try{localStorage.setItem(ANIME_IDENTITY_KEY,JSON.stringify(Object.fromEntries(entries)));}catch{}
+ return merged;
+}
+function registerAnimeIdentity(a,extra={}){
+ if(!a||a.id===undefined||a.id===null)return null;
+ const rawId=String(a.id),year=Number(a.startDate?.year||a.seasonYear)||null;
+ if(rawId.startsWith('kitsu-')||rawId.startsWith('shiki-')){
+  const provider=rawId.startsWith('kitsu-')?'kitsu':'shikimori',providerId=rawId.slice(provider==='kitsu'?6:6);
+  const db=readAnimeIdentityRegistry(),key=provider+':'+providerId;
+  const record={provider,providerId,titleEnglish:a.title?.english||null,titleRomaji:a.title?.romaji||null,titleNative:a.title?.native||null,year,format:a.format||null,status:a.status||null,episodes:Number(a.episodes)||null,duration:Number(a.duration)||null,genres:Array.isArray(a.genres)?a.genres:[],description:a.description||null,cover:discoveryCover(a)||null,source:provider,...extra,updatedAt:Date.now()};
+  db[key]=record;try{localStorage.setItem(ANIME_IDENTITY_KEY,JSON.stringify(Object.fromEntries(Object.entries(db).sort((x,y)=>(y[1]?.updatedAt||0)-(x[1]?.updatedAt||0)).slice(0,1200))));}catch{}return record;
+ }
+ if(!Number.isFinite(Number(a.id)))return null;
+ return writeAnimeIdentity({anilistId:Number(a.id),malId:Number(a.idMal)||null,kitsuId:a._kitsuId||null,
+  titleEnglish:a.title?.english||null,titleRomaji:a.title?.romaji||null,titleNative:a.title?.native||null,
+  year,format:a.format||null,status:a.status||null,episodes:Number(a.episodes)||null,
+  duration:Number(a.duration)||null,genres:Array.isArray(a.genres)?a.genres:[],description:a.description||null,
+  cover:discoveryCover(a)||null,source:a._source||'AniList',...extra});
+}
+function identityAliasLookup(provider,id){if(!id)return null;const db=readAnimeIdentityRegistry();return db[String(id)]||db[provider+':'+String(id)]||null;}
+
 function discoveryCover(a){return a.coverImage?.extraLarge||a.coverImage?.large||a.coverImage?.medium||''}
 function safeDescription(d){return String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?i>/gi,'').replace(/<\/?b>/gi,'').replace(/<\/?em>/gi,'').replace(/<\/?strong>/gi,'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').trim()}
 async function translatePlotToItalian(text){
@@ -1131,6 +1164,7 @@ async function fillMissingEpisodeCounts(list,limit=30){
 }
 
 function animeCard(a,meta={}){
+ registerAnimeIdentity(a,meta.identity||{});
  const title=meta.title||discoveryTitle(a),cover=discoveryCover(a);
  const status=meta.status||a.status,statusLabel=({FINISHED:'CONCLUSO',RELEASING:'IN CORSO',NOT_YET_RELEASED:'IN ARRIVO',CANCELLED:'INTERROTTO',HIATUS:'IN PAUSA'})[status]||'';
  const statusClass=status==='RELEASING'?'releasing':status==='NOT_YET_RELEASED'?'pending':'';
@@ -1148,12 +1182,19 @@ function franchiseYear(item){
  return Number(item?.startDate?.year||item?.seasonYear||0);
 }
 function isLikelyRemakePair(a,b){
- const keyA=franchiseTitleKey(discoveryTitle(a)),keyB=franchiseTitleKey(discoveryTitle(b));
- if(!keyA||keyA!==keyB)return false;
- const yearA=franchiseYear(a),yearB=franchiseYear(b);
+ const titleA=discoveryTitle(a),titleB=discoveryTitle(b);
+ const keyA=franchiseTitleKey(titleA),keyB=franchiseTitleKey(titleB);
+ if(!keyA||!keyB)return false;
+ const yearA=franchiseYear(a),yearB=franchiseYear(b),gap=yearA>0&&yearB>0?Math.abs(yearA-yearB):0;
+ // Explicit adaptation labels catch cases such as Fullmetal Alchemist (2003)
+ // vs Fullmetal Alchemist: Brotherhood (2009), even when the year gap is < 8.
+ const stripEdition=v=>franchiseTitleKey(v).replace(/\b(brotherhood|remake|reboot|rebuild|kai|new version|new edition|complete edition|202[0-9]|201[0-9]|200[0-9]|199[0-9])\b/g,' ').replace(/\s+/g,' ').trim();
+ const baseA=stripEdition(titleA),baseB=stripEdition(titleB);
+ const explicitEdition=/\b(brotherhood|remake|reboot|rebuild|kai|new version|new edition|complete edition)\b/i.test(titleA+' '+titleB);
+ if(explicitEdition&&baseA&&baseA===baseB)return true;
  // Same base title produced again many years later is presumed to be a
  // remake/reboot, not another season. This deliberately favors separation.
- return yearA>0&&yearB>0&&Math.abs(yearA-yearB)>=8;
+ return keyA===keyB&&gap>=8;
 }
 function franchiseRelationAllowed(type,a,b){
  // Alternative versions, adaptations, source links and side stories are not
@@ -1164,7 +1205,7 @@ function franchiseRelationAllowed(type,a,b){
  if(isLikelyRemakePair(a,b))return false;
  return true;
 }
-async function expandFranchiseGraph(seedItems){
+async function expandFranchiseGraph(seedItems,maxRequests=60){
  const records=new Map(),edges=[],pending=new Set(),queried=new Set();
  const add=n=>{if(!n?.id||n.format!=='TV')return;const id=Number(n.id);if(!records.has(id))records.set(id,n);};
  const connect=(a,b,type)=>{
@@ -1180,13 +1221,13 @@ async function expandFranchiseGraph(seedItems){
  // Follow every discovered TV relation, not just the first season or the
  // entries present on the initial popularity pages. IDs are deduplicated.
  let requests=0;
- while(pending.size&&requests<60){
+ while(pending.size&&requests<maxRequests){
   const batch=[...pending].filter(id=>!queried.has(id)).slice(0,40);
   batch.forEach(id=>{pending.delete(id);queried.add(id);});
   if(!batch.length)break;
   requests++;
   const ids=batch.join(',');
-  const q=`query{Page(page:1,perPage:50){media(id_in:[${ids}],type:ANIME){id title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium} relations{edges{relationType node{id title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium}}}}}}}`;
+  const q=`query{Page(page:1,perPage:50){media(id_in:[${ids}],type:ANIME){id idMal title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium} relations{edges{relationType node{id idMal title{english romaji native} format episodes status seasonYear startDate{year month day} duration coverImage{extraLarge large medium}}}}}}}`;
   const data=await anilistQuery(q),found=data.Page?.media||[];
   found.forEach(n=>{add(n);(n.relations?.edges||[]).forEach(e=>connect(n,e.node,e.relationType));});
  }
@@ -1219,11 +1260,20 @@ async function expandFranchiseGraph(seedItems){
   if(sameTitle.length)rootItem=sameTitle.sort(chronological)[0];
   const logicalSeasons=new Set(unique.map(n=>franchiseTitleKey(discoveryTitle(n))).filter(Boolean));
   const total=unique.reduce((sum,n)=>sum+Number(n.episodes||0),0);
+  const franchiseIds=unique.map(n=>Number(n.id));
+  unique.forEach(n=>registerAnimeIdentity(n,{franchiseIds,franchiseTotalEpisodes:total,franchiseParts:unique.length,franchiseVerified:!incompleteRoots.has(find(Number(n.id))),franchiseRule:'PREQUEL_SEQUEL_PARENT_TV_ONLY'}));
   const status=unique.some(n=>n.status==='RELEASING')?'RELEASING':unique.every(n=>n.status==='FINISHED')?'FINISHED':rootItem.status;
   const seed=unique.find(n=>seedItems.some(s=>Number(s.id)===Number(n.id)))||rootItem;
-  output.push({item:{...rootItem,coverImage:rootItem.coverImage||seed.coverImage},meta:{title:discoveryTitle(rootItem),episodes:total,seasons:logicalSeasons.size,parts:unique.length,status,franchiseIds:unique.map(n=>Number(n.id)),graphComplete:!incompleteRoots.has(find(Number(rootItem.id)))}});
+  output.push({item:{...rootItem,coverImage:rootItem.coverImage||seed.coverImage},meta:{title:discoveryTitle(rootItem),episodes:total,seasons:logicalSeasons.size,parts:unique.length,status,franchiseIds,graphComplete:!incompleteRoots.has(find(Number(rootItem.id)))}});
  });
  return output;
+}
+async function attachFranchiseTotals(list,maxRequests=3){
+ const valid=(list||[]).filter(a=>Number.isFinite(Number(a?.id))&&Number(a.id)>0&&a.format==='TV');
+ if(!valid.length)return list||[];
+ const groups=await expandFranchiseGraph(valid,maxRequests),byId=new Map();
+ groups.forEach(g=>(g.meta.franchiseIds||[]).forEach(id=>byId.set(Number(id),g.meta)));
+ return (list||[]).map(a=>{const meta=byId.get(Number(a?.id));if(!meta||!meta.graphComplete)return a;registerAnimeIdentity(a,{franchiseIds:meta.franchiseIds,franchiseTotalEpisodes:meta.episodes,franchiseParts:meta.parts,franchiseVerified:true,franchiseRule:'PREQUEL_SEQUEL_PARENT_TV_ONLY'});return {...a,episodes:meta.episodes,_franchiseMeta:meta};});
 }
 async function loadRecommendationFilter(kind){
  const grid=el('recommendAnimeGrid'),heading=el('recommendHeading'),count=el('recommendCount');if(!grid)return;
@@ -1253,7 +1303,7 @@ async function loadRecommendationFilter(kind){
 }
 async function loadTrending(){
  const box=el('trendingAnime');box.innerHTML='<div class="discover-loading">Cerco le serie più in tendenza…</div>';
- try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);const arr=await fillMissingEpisodeCounts(data.Page.media||[],30);box.innerHTML=arr.length?arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
+ try{const data=await anilistQuery(`query{Page(page:1,perPage:18){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${discoveryFields}}}}`);let arr=await fillMissingEpisodeCounts(data.Page.media||[],30);arr=await attachFranchiseTotals(arr,4);box.innerHTML=arr.length?arr.map(a=>animeCard(a,a._franchiseMeta?{episodes:a.episodes,seasons:a._franchiseMeta.seasons,identity:a._franchiseMeta}:{})).join(''):'<div class="discover-empty">Nessun anime disponibile al momento.</div>';}
  catch(e){try{const arr=await fillMissingEpisodeCounts(await alternateTrending(),30);box.innerHTML=arr.length?'<div class="source-note">Fonte alternativa · Kitsu / Shikimori</div>'+arr.map(animeCard).join(''):'<div class="discover-error">Catalogo alternativo momentaneamente vuoto.</div>';}catch(alt){box.innerHTML=`<div class="discover-error">AniList e cataloghi alternativi non raggiungibili. Riprova più tardi.</div><button class="discover-more" type="button" id="retryTrending">Riprova</button>`;const r=el('retryTrending');if(r)r.onclick=loadTrending;}}
 }
 const CHARACTER_FAV_KEY='anime-diary-character-favorites-v1';
@@ -1278,21 +1328,22 @@ async function loadForYou(){
   // always received episodes=undefined and displayed 'Episodi non disponibili'.
   // Request the episode metadata and run the same identity-based fallback used by Trending.
   rec=await fillMissingEpisodeCounts(rec,12);
-  box.innerHTML=rec.length?rec.map(animeCard).join(''):`<div class="discover-empty">AniList non ha ancora suggerimenti per ${escape(source.name)}.</div>`;
+  if(rec.length){try{rec=await attachFranchiseTotals(rec,4);}catch(err){console.warn('Totale saga consigliati non verificato:',err);}}
+  box.innerHTML=rec.length?rec.map(a=>animeCard(a,a._franchiseMeta?{episodes:a.episodes,seasons:a._franchiseMeta.seasons,identity:a._franchiseMeta}:{})).join(''):`<div class="discover-empty">AniList non ha ancora suggerimenti per ${escape(source.name)}.</div>`;
  }catch(e){try{const arr=await fillMissingEpisodeCounts(await kitsuSearch(completed[0].name,12),8);box.innerHTML=arr.length?'<div class="source-note">Suggerimenti alternativi · Kitsu</div>'+arr.slice(0,8).map(animeCard).join(''):'<div class="discover-empty">Consigli non disponibili per questo titolo.</div>';}catch(alt){box.innerHTML='<div class="discover-error">Consigli temporaneamente non disponibili: nessuna fonte ha risposto.</div>';}}
 }
 async function loadCurrentSeason(){
  const box=el('seasonAnime');if(!box)return;
  const now=new Date(),month=now.getMonth()+1,season=month<=3?'WINTER':month<=6?'SPRING':month<=9?'SUMMER':'FALL',year=now.getFullYear();
  box.innerHTML='<div class="discover-loading">Carico gli anime della stagione…</div>';
- try{const data=await anilistQuery(`query($season:MediaSeason,$year:Int){Page(page:1,perPage:20){media(type:ANIME,season:$season,seasonYear:$year,sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{season,year});const list=data.Page.media||[];box.innerHTML=list.length?list.map(animeCard).join(''):'<div class="discover-empty">Nessun anime catalogato per questa stagione.</div>';}
+ try{const data=await anilistQuery(`query($season:MediaSeason,$year:Int){Page(page:1,perPage:20){media(type:ANIME,season:$season,seasonYear:$year,sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{season,year});let list=data.Page.media||[];list=await attachFranchiseTotals(list,3);box.innerHTML=list.length?list.map(a=>animeCard(a,a._franchiseMeta?{episodes:a.episodes,seasons:a._franchiseMeta.seasons,identity:a._franchiseMeta}:{})).join(''):'<div class="discover-empty">Nessun anime catalogato per questa stagione.</div>';}
  catch(e){try{const seasonKey=month<=3?'winter':month<=6?'spring':month<=9?'summer':'fall';const q=new URLSearchParams({'filter[season]':seasonKey+'_'+year,'page[limit]':'20','sort':'-userCount'});const arr=await kitsuList('/anime?'+q.toString());box.innerHTML=arr.length?'<div class="source-note">Stagione · fonte alternativa Kitsu</div>'+arr.map(animeCard).join(''):'<div class="discover-empty">Nessun anime trovato per questa stagione.</div>';}catch(alt){box.innerHTML='<div class="discover-error">AniList e Kitsu non sono raggiungibili al momento.</div>';}}
 }
 async function loadTagAnime(tag,append=false){
  if(discoverBusy)return;discoverBusy=true;discoverTag=tag;discoverGenre='';if(!append)discoverPage=1;
  const result=el('genreResults'),grid=el('genreAnimeGrid'),more=el('genreMore');result.classList.add('active');el('genreHeading').textContent='Tema · '+tag;el('genreCount').textContent='Anime associati al tag';if(!append)grid.innerHTML='<div class="discover-loading">Cerco anime per tema…</div>';
  more.style.display='block';more.disabled=true;more.textContent='Caricamento…';
- try{const data=await anilistQuery(`query($page:Int,$tag:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,tag_in:[$tag],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,tag});const page=data.Page,list=page.media||[];if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',list.map(animeCard).join(''));el('genreCount').textContent=list.length?'Risultati per tema':'Nessun anime trovato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
+ try{const data=await anilistQuery(`query($page:Int,$tag:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,tag_in:[$tag],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,tag});const page=data.Page;let list=page.media||[];list=await attachFranchiseTotals(list,3);if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',list.map(a=>animeCard(a,a._franchiseMeta?{episodes:a.episodes,seasons:a._franchiseMeta.seasons,identity:a._franchiseMeta}:{})).join(''));el('genreCount').textContent=list.length?'Risultati per tema':'Nessun anime trovato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
  catch(e){if(!append)grid.innerHTML='<div class="discover-error">Ricerca per tag non disponibile. Riprova.</div>';more.textContent='Riprova';more.style.display='block';}
  finally{discoverBusy=false;more.disabled=false;}
 }
@@ -1302,7 +1353,7 @@ async function loadGenre(genre,append=false){
  const result=el('genreResults'),grid=el('genreAnimeGrid'),more=el('genreMore');result.classList.add('active');el('genreHeading').textContent=genre;el('genreCount').textContent='Anime del genere';
  if(!append)grid.innerHTML='<div class="discover-loading">Carico le copertine…</div>';
  more.style.display='block';more.disabled=true;more.textContent='Caricamento…';
- try{const apiGenre=genreApiNames[genre]||genre;const data=await anilistQuery(`query($page:Int,$genre:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,genre_in:[$genre],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,genre:apiGenre});const page=data.Page,arr=page.media||[];if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',arr.map(animeCard).join(''));el('genreCount').textContent=arr.length?'Catalogo · risultati popolari':'Nessun risultato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
+ try{const apiGenre=genreApiNames[genre]||genre;const data=await anilistQuery(`query($page:Int,$genre:String){Page(page:$page,perPage:24){pageInfo{hasNextPage}media(type:ANIME,genre_in:[$genre],sort:POPULARITY_DESC,isAdult:false){${discoveryFields}}}}`,{page:discoverPage,genre:apiGenre});const page=data.Page;let arr=page.media||[];arr=await attachFranchiseTotals(arr,3);if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',arr.map(a=>animeCard(a,a._franchiseMeta?{episodes:a.episodes,seasons:a._franchiseMeta.seasons,identity:a._franchiseMeta}:{})).join(''));el('genreCount').textContent=arr.length?'Catalogo · risultati popolari':'Nessun risultato';discoverPage++;more.style.display=page.pageInfo.hasNextPage?'block':'none';more.textContent='Carica altri anime ↓';}
  catch(e){try{let arr=await alternateGenre(genre,discoverPage);if(!arr.length){const shikiGenreMap={'Azione':'action','Avventura':'adventure','Commedia':'comedy','Drammatico':'drama','Fantasy':'fantasy','Horror':'horror','Romance':'romance','Fantascienza':'sci-fi','Sport':'sports','Mistero':'mystery','Psicologico':'psychological','Soprannaturale':'supernatural','Thriller':'thriller','Musica':'music','Mecha':'mecha','Storico':'historical','Scolastico':'school'};const key=shikiGenreMap[genre];if(key){const q=await shikimoriList('/animes?limit=30&order=popularity&genre='+encodeURIComponent(key));arr=q;}}if(!append)grid.innerHTML='';grid.insertAdjacentHTML('beforeend',arr.map(animeCard).join(''));el('genreCount').textContent=arr.length?'Catalogo alternativo · Kitsu / Shikimori':'Nessun risultato in questa pagina';discoverPage++;more.style.display=arr.length?'block':'none';more.textContent='Carica altri anime ↓';}catch(alt){if(!append)grid.innerHTML='<div class="discover-error">AniList e fonti alternative non disponibili. Riprova più tardi.</div>';more.textContent='Riprova';more.style.display='block';}}
  finally{discoverBusy=false;more.disabled=false;}
 }
@@ -1341,6 +1392,9 @@ async function showAnimeDetail(id){
   else if(sourceId.startsWith('shiki-')){const d=await cachedJson(SHIKI_BASE+'/animes/'+encodeURIComponent(sourceId.slice(6)),SHIKI_CACHE_KEY,12*60*60*1000);a=shikimoriToMedia(d);}
   else{const data=await anilistQuery(`query($id:Int){Media(id:$id,type:ANIME){${detailFields}}}`,{id:Number(id)});a=data.Media;if(!a)throw new Error('Scheda anime non trovata.');}
   const title=discoveryTitle(a),cover=discoveryCover(a);
+  registerAnimeIdentity(a);
+  let franchiseInfo=null;
+  if(a.format==='TV'&&a.id&&!String(a.id).startsWith('kitsu-')&&!String(a.id).startsWith('shiki-')){try{const groups=await expandFranchiseGraph([a]);franchiseInfo=groups.find(g=>(g.meta.franchiseIds||[]).includes(Number(a.id)))||null;}catch(err){console.warn('Totale franchise non verificato:',err);}}
   const studio=a.studios?.nodes?.map(x=>x.name).filter(Boolean).join(', ')||'Non disponibile';
   const statusMap={FINISHED:'Completato',RELEASING:'In pubblicazione',NOT_YET_RELEASED:'In arrivo',CANCELLED:'Interrotto',HIATUS:'In pausa'};
   const formatMap={TV:'Serie TV',TV_SHORT:'TV breve',MOVIE:'Film',OVA:'OVA',ONA:'ONA',SPECIAL:'Special',MUSIC:'Video musicale'};
@@ -1364,7 +1418,7 @@ async function showAnimeDetail(id){
   const recs=(a.recommendations?.nodes||[]).map(x=>x.mediaRecommendation).filter(x=>x?.id).slice(0,8);
   const banner=a.bannerImage?`<div class="detail-banner" style="background-image:linear-gradient(0deg,#101827 0%,#10182722 100%),url('${escape(a.bannerImage)}')"></div>`:'';
   modal.innerHTML=`${banner}<div class="anime-detail-hero">${cover?`<img src="${escape(cover)}" alt="Copertina">`:''}<div><h2 class="anime-detail-title">${escape(title)}</h2><div class="anime-detail-meta">${a.format?escape(formatMap[a.format]||a.format.replaceAll('_',' '))+' · ':''}${a.episodes?escape(a.episodes)+' episodi · ':''}${a.seasonYear||a.startDate?.year||''}${a.averageScore?' · ★ '+a.averageScore+'%':''}<br>Popolarità ${Number(a.popularity||0).toLocaleString('it-IT')} · Preferiti ${Number(a.favourites||0).toLocaleString('it-IT')}</div></div></div>
-  <div class="detail-extra"><div><b>Studio</b><span>${escape(studio)}</span></div><div><b>Stato di pubblicazione</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata episodio</b><span>${a.duration?escape(a.duration)+' min/ep':'Non indicata'}</span></div><div><b>Impegno complessivo</b><span>${episodeCount&&episodeMinutes?`${episodeCount} episodi × ${episodeMinutes} min · circa ${escape(formatWatchTime(watchMinutes))}`:'Non calcolabile: episodi o durata non disponibili'}</span></div><div><b>Consiglio durata</b><span>${escape(durationAdvice)}</span></div><div><b>Altre parti TV collegate</b><span>${escape(relatedSummary)}</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div><div><b>Media voti</b><span>${a.meanScore?a.meanScore+'%':'Non disponibile'}</span></div><div><b>Classifiche AniList</b><span>${(a.rankings||[]).slice(0,2).map(r=>'#'+r.rank+' '+escape(r.context||r.type)).join(' · ')||'Non classificato'}</span></div><div><b>Anno e stagione</b><span>${escape([a.seasonYear,a.startDate?.month?['','Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][a.startDate.month]:null].filter(Boolean).join(' · ')||'Non indicati')}</span></div></div>${airing}
+  <div class="detail-extra"><div><b>Studio</b><span>${escape(studio)}</span></div><div><b>Stato di pubblicazione</b><span>${escape(statusMap[a.status]||'Non indicato')}</span></div><div><b>Durata episodio</b><span>${a.duration?escape(a.duration)+' min/ep':'Non indicata'}</span></div><div><b>Impegno complessivo</b><span>${episodeCount&&episodeMinutes?`${episodeCount} episodi × ${episodeMinutes} min · circa ${escape(formatWatchTime(watchMinutes))}`:'Non calcolabile: episodi o durata non disponibili'}</span></div><div><b>Consiglio durata</b><span>${escape(durationAdvice)}</span></div><div><b>Identificativo anime</b><span>AniList #${escape(a.id)}${a.idMal?' · MyAnimeList #'+escape(a.idMal):''}</span></div><div><b>Totale episodi della continuità</b><span>${franchiseInfo?`${franchiseInfo.meta.episodes} episodi TV · ${franchiseInfo.meta.parts} opere collegate${franchiseInfo.meta.graphComplete?' · relazioni verificate':' · verifica incompleta'}`:`${episodeCount?episodeCount+' episodi della singola opera':'Conteggio non verificato'} · totale saga non verificato`}</span></div><div><b>Altre parti TV collegate</b><span>${escape(relatedSummary)} · film e remake esclusi</span></div><div><b>Origine</b><span>${escape(a.source?a.source.replaceAll('_',' ').toLowerCase():'Non indicata')}</span></div><div><b>Media voti</b><span>${a.meanScore?a.meanScore+'%':'Non disponibile'}</span></div><div><b>Classifiche AniList</b><span>${(a.rankings||[]).slice(0,2).map(r=>'#'+r.rank+' '+escape(r.context||r.type)).join(' · ')||'Non classificato'}</span></div><div><b>Anno e stagione</b><span>${escape([a.seasonYear,a.startDate?.month?['','Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][a.startDate.month]:null].filter(Boolean).join(' · ')||'Non indicati')}</span></div></div>${airing}
   <div class="anime-detail-genres">${(a.genres||[]).map(g=>`<span>${escape(g)}</span>`).join('')}</div>
   ${tags.length?`<section class="detail-section"><h3>Temi e tag</h3><div class="detail-tags">${tags.map(t=>`<button type="button" data-tag="${escape(t.name)}">${escape(t.name)}</button>`).join('')}</div></section>`:''}
   ${trailer}${renderStreamingPlatforms(a)}

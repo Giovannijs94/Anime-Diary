@@ -1,4 +1,4 @@
-const CACHE="anime-diary-anilist-multiapi-v68";
+const CACHE="anime-diary-anilist-multiapi-v70";
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 
 self.addEventListener("install", event => {
