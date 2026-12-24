@@ -102,3 +102,10 @@ VERSIONE 75 - RIEPILOGO DI RIPRESA
 - Caricamento solo delle schede visibili, coda sequenziale, cache per episodio, nessuna richiesta AniList dedicata al riepilogo. Supporto TVmaze per le serie TV identificabili, con attribuzione della fonte.
 - Cache PWA V75. Chiave dei dati personali invariata: otaku-diary-mobile-v2. Non occorre cancellare dati o reinstallare.
 - Verifiche: sintassi JavaScript, archivio ZIP e test della logica con risposte API simulate. Non è stato possibile verificare le API live e il rendering su iPhone.
+
+VERSIONE 76 - FONTI EPISODI ANIME
+- TVmaze è ora una fonte alternativa anche per gli anime: recupero dell'episodio esatto dopo verifica del titolo, stagione, anno e conteggi disponibili. I remake ambigui e i cour con numerazione incompatibile non vengono associati automaticamente.
+- Percorso Jikan → TVmaze → Kitsu, senza nuove richieste AniList per il riepilogo. Cache del collegamento titolo/stagione, richieste in coda, traduzione italiana e attribuzione della fonte.
+- Recupero locale verificato dei due episodi segnalati di Dr. STONE (19 e 20 della prima stagione), come protezione anche quando le API non rispondono.
+- I riepiloghi V75 non disponibili vengono riprovati subito; i riepiloghi già riusciti e la collezione personale vengono conservati.
+- Cache PWA V76. Dati personali invariati.
