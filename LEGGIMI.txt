@@ -109,3 +109,12 @@ VERSIONE 76 - FONTI EPISODI ANIME
 - Recupero locale verificato dei due episodi segnalati di Dr. STONE (19 e 20 della prima stagione), come protezione anche quando le API non rispondono.
 - I riepiloghi V75 non disponibili vengono riprovati subito; i riepiloghi già riusciti e la collezione personale vengono conservati.
 - Cache PWA V76. Dati personali invariati.
+
+VERSIONE 77 - AUDIT STABILITÀ E IPHONE
+- Corretto ordine di caricamento del profilo/creatore e gestione del gesto di refresh (solo in cima alla vista attiva, mai su modali e controlli). Audio preesistente invariato, preferenza rispettata.
+- Migliorati safe area, tasti, spazi della navigazione, schermate con tastiera, modalità orizzontale, riduzione animazioni e controlli episodi.
+- Ricerca: le risposte vecchie non possono sostituire quelle attuali; evitati duplicati identificabili. Correzione del salvataggio e del ripristino; il backup comprende anche profilo e preferenze. Chiave personale invariata.
+- AniList: la pausa di protezione fa partire immediatamente i fallback, senza aspettare l'intero Retry-After. Cache API limitata, deduplicazione, timeout anche per le traduzioni, catalogo durata condiviso. I totali saga restano distinti dai conteggi della singola stagione; remake separati e dati incompleti non classificati come verificati.
+- Riepilogo: aggiornamento del solo pannello interessato al termine del recupero, senza ricostruire tutte le schede durante la lettura. Riepiloghi riusciti e fallback V76 conservati.
+- Service worker V77: banner incluso offline, cache circoscritta, aggiornamento anche con asset opzionale mancante, timeout HTML con fallback, supporto Range per l'audio già incluso.
+- Verificati sintassi JS, simulazione inizializzazione/interazioni principali, coda AniList bloccata e test V76 sui riepiloghi. Il browser di test locale non era disponibile: rendering Safari/iOS, tastiera reale, gesture e servizi live restano da verificare su dispositivo.
