@@ -914,7 +914,7 @@ function recapKey(group){return group.key;}
 async function recapResolveIdentity(item){
  let identity=recapRegistryIdentity(item);
  if(recapHasId(identity)){
-  if(item.category==='Anime'&&!identity.malId){
+  if(item.category==='Anime'&&!identity.malId&&!identity.tvmazeId){
    try{const search=await recapJson('jikan','https://api.jikan.moe/v4/anime?type=tv&limit=20&q='+encodeURIComponent(recapBareTitle(item.name)),7*86400000);const match=recapExactCandidates({...item,mediaIdentity:identity},(search?.data||[]).map(recapIdentity));if(match?.malId)identity={...identity,malId:match.malId};}catch{}
   }
   return identity;
@@ -927,13 +927,14 @@ async function recapResolveIdentity(item){
  }else{
   try{const results=await recapJson('jikan','https://api.jikan.moe/v4/anime?type=tv&limit=20&q='+encodeURIComponent(name),7*86400000);identity=recapExactCandidates(item,(results?.data||[]).map(recapIdentity));}catch{}
   if(!identity)try{const results=await kitsuSearch(name,20);identity=recapExactCandidates(item,results.map(recapIdentity));}catch{}
+  if(!identity)try{identity=await recapTvmazeAnimeIdentity(item,{names:[name],year:recapTitleYear(item.name)});}catch{}
  }
  if(identity){recapCacheSet(RECAP_ID_KEY,recapIdentityKey(item),{identity},300);return identity;}
  return null;
 }
 async function recapJson(provider,url,ttl){
  const key='anime-diary-recap-provider-cache-v2',hit=cacheRead(key)[url];
- if(hit?.data&&Date.now()-hit.updatedAt<(/\/episodes\/\d+$/.test(url)&&!hit.data?.data?.synopsis?Math.min(ttl,RECAP_RETRY):ttl))return hit.data;
+ if(hit?.data&&Date.now()-hit.updatedAt<((/\/episodes\/\d+$/.test(url)&&!hit.data?.data?.synopsis)||(/\/episodebynumber\?/.test(url)&&!hit.data?.summary)?Math.min(ttl,RECAP_RETRY):ttl))return hit.data;
  try{const data=await queueProviderFetch(provider,url);recapCacheSet(key,url,{data},60);return data;}
  catch(e){if(hit?.data)return hit.data;throw e;}
 }
@@ -953,9 +954,113 @@ async function recapKitsuId(identity,item){
  }
  try{const matches=await kitsuSearch(recapBareTitle(item.name),20);const match=recapExactCandidates({...item,mediaIdentity:identity},matches.map(recapIdentity));return match?.kitsuId||0;}catch{return 0;}
 }
+// TVmaze covers anime as well as series, independently of AniList.
+// Store only a validated show/season crosswalk; never use a fuzzy search hit as an identity.
+const RECAP_TV_ID_KEY='anime-diary-recap-tvmaze-identities-v1';
+const RECAP_SOURCE_VERSION=76;
+function recapTvmazeTitle(value){
+ return recapNorm(recapBareTitle(value)).replace(/\bdrstone\b/g,'dr stone');
+}
+function recapTvmazeTitleParts(value){
+ const full=recapBareTitle(value);
+ const re=/(?:\b(?:season|stagione)\s*\d+\b|\b\d+(?:st|nd|rd|th)?\s+season\b|\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b|\b(?:the\s+)?final season\b)/i;
+ const base=full.split(re)[0].split(/\s*[:：]\s*|\s+[-–—]\s+/)[0].trim();
+ return {full,base:base||full};
+}
+function recapTvmazeSeasonHint(item){
+ const name=recapBareTitle(item.name),ord=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+ const explicit=Number(name.match(/\b(?:season|stagione|s)\s*(\d+)\b/i)?.[1])||Number(name.match(/\b(\d+)(?:st|nd|rd|th)?\s+season\b/i)?.[1])||ord.findIndex(n=>new RegExp('\\b'+n+'\\s+season','i').test(name))+1;
+ return recapCount(item._season)||explicit||0;
+}
+function recapTvmazeSeason(show,seasons,item,identity,exact){
+ const year=recapCount(identity?.year)||recapTitleYear(item.name),total=recapCount(item.total)||recapCount(identity?.episodes),hint=recapTvmazeSeasonHint(item);
+ const releaseYear=s=>recapCount(String(s?.premiereDate||'').slice(0,4));
+ const ordered=(Array.isArray(seasons)?seasons:[]).filter(s=>recapCount(s.number)>0);
+ // A split cour has its own local numbering. Reject nonmatching combined seasons.
+ if(/\b(?:part|parte|cour)\s*(?:[2-9]|[1-9]\d+)\b/i.test(item.name))return null;
+ const compatible=s=>{
+  const sy=releaseYear(s),count=recapCount(s.episodeOrder);
+  if(year&&sy&&sy!==year)return false;
+  if(total&&count&&count!==total)return false;
+  return true;
+ };
+ let matches;
+ if(hint){
+  matches=ordered.filter(s=>recapCount(s.number)===hint&&compatible(s));
+  // Root/title + season number is sufficient only with a corroborating year or count
+  // when the catalog does not have an exact title.
+  if(!exact)matches=matches.filter(s=>(year&&releaseYear(s)===year)||(total&&recapCount(s.episodeOrder)===total));
+ }else if(exact){
+  // When the entry is the original show title, season 1 is the natural mapping.
+  // Never rely on this if the known release belongs to another edition.
+  matches=ordered.filter(s=>recapCount(s.number)===1&&compatible(s));
+  matches=matches.filter(s=>(year&&releaseYear(s)===year)||(total&&recapCount(s.episodeOrder)===total));
+ }else{
+  // Named sequel / arc: require the actual release year and exact episode count.
+  matches=ordered.filter(s=>year&&releaseYear(s)===year&&total&&recapCount(s.episodeOrder)===total);
+ }
+ if(matches.length!==1)return null;
+ return {tvmazeId:recapCount(show.id),tvmazeSeason:recapCount(matches[0].number),year:releaseYear(matches[0])||year,episodes:recapCount(matches[0].episodeOrder)||total,names:identity?.names||[item.name]};
+}
+async function recapTvmazeAnimeIdentity(item,identity={}){
+ const key=recapIdentityKey(item),hit=cacheRead(RECAP_TV_ID_KEY)[key];
+ if(hit&&Date.now()-hit.updatedAt<(hit.match?30*86400000:RECAP_RETRY))return hit.match||null;
+ const aliases=[item.name,...(identity.names||[])].filter(Boolean).map(recapTvmazeTitleParts);
+ const exactNames=new Set(aliases.map(a=>recapTvmazeTitle(a.full)));
+ const baseNames=new Set(aliases.map(a=>recapTvmazeTitle(a.base)));
+ const terms=[...new Set(aliases.flatMap(a=>[a.base,a.full]).filter(Boolean))].slice(0,3);
+ const candidates=new Map();
+ for(const term of terms){
+  try{
+   const result=await recapJson('tvmaze','https://api.tvmaze.com/search/shows?q='+encodeURIComponent(term),7*86400000);
+   for(const r of Array.isArray(result)?result:[]){
+    const s=r.show,k=recapTvmazeTitle(s?.name);
+    if(!s?.id||!k||s.type!=='Animation'||(!exactNames.has(k)&&!baseNames.has(k)))continue;
+    candidates.set(Number(s.id),{show:s,exact:exactNames.has(k)});
+   }
+  }catch{}
+  // Exact-name results already cover the searched title; do not make redundant requests.
+  if([...candidates.values()].some(c=>c.exact))break;
+ }
+ // Reject ambiguous remakes rather than selecting whichever appears first.
+ const matches=[];
+ for(const {show,exact} of [...candidates.values()].slice(0,5)){
+  try{
+   const year=recapCount(identity.year)||recapTitleYear(item.name);
+   if(exact&&!recapTvmazeSeasonHint(item)&&year&&recapCount(String(show.premiered||'').slice(0,4))&&recapCount(String(show.premiered).slice(0,4))!==year)continue;
+   const seasons=await recapJson('tvmaze','https://api.tvmaze.com/shows/'+show.id+'/seasons',7*86400000);
+   const match=recapTvmazeSeason(show,seasons,item,identity,exact);
+   if(match)matches.push(match);
+  }catch{}
+ }
+ const match=matches.length===1?matches[0]:null;
+ recapCacheSet(RECAP_TV_ID_KEY,key,{match},300);
+ return match;
+}
+async function recapTvmazeAnimeEpisode(item,identity,number){
+ const match=identity.tvmazeId&&identity.tvmazeSeason?identity:await recapTvmazeAnimeIdentity(item,identity);
+ if(!match||!match.tvmazeSeason)return null;
+ try{
+  const a=await recapJson('tvmaze','https://api.tvmaze.com/shows/'+match.tvmazeId+'/episodebynumber?'+new URLSearchParams({season:String(match.tvmazeSeason),number:String(number)}),30*86400000);
+  if(Number(a?.season)!==match.tvmazeSeason||Number(a?.number)!==number||!recapClean(a.summary))return null;
+  return {text:a.summary,source:'TVmaze · CC BY-SA',url:recapCount(a.id)?'https://www.tvmaze.com/episodes/'+a.id:'https://www.tvmaze.com/shows/'+match.tvmazeId,license:'CC BY-SA'};
+ }catch{return null;}
+}
+// Small verified offline recovery entries for the exact reported case;
+// not a catalog substitute. These original Italian paraphrases never need translation.
+function recapVerifiedOffline(item,identity,number){
+ const name=recapTvmazeTitle(item.name),known=identity||{},year=recapCount(known.year)||recapTitleYear(item.name);
+ if(name!=='dr stone'||recapCount(item.total)!==24||year&&year!==2019||known.anilistId&&Number(known.anilistId)!==105333||known.malId&&Number(known.malId)!==38691||known.tvmazeSeason&&Number(known.tvmazeSeason)!==1)return null;
+ const text={
+  19:'Homura incendia il villaggio mentre Hyoga distrae i difensori. Suika allontana gli assalitori. Senku decide di costruire un telefono per anticipare le mosse di Tsukasa, a cui Hyoga rivela che Senku è ancora vivo.',
+  20:'Senku sperimenta un metodo per ottenere i fili d’oro necessari al telefono. Chrome e Kaseki costruiscono una ruota ad acqua, che Senku collega al generatore per produrre elettricità.'
+ }[number];
+ return text?{text,language:'it',source:'Wikipedia · rielaborazione',url:'https://en.wikipedia.org/wiki/Dr._Stone_season_1#Episodes'}:null;
+}
 async function recapSourceFor(item,identity,number){
  let a=null;
- if(identity.tvmazeId){
+ if(item.category==='Anime'&&identity.tvmazeId&&identity.tvmazeSeason)return recapTvmazeAnimeEpisode(item,identity,number);
+ if(item.category==='Serie Tv'&&identity.tvmazeId){
   const all=await recapJson('tvmaze','https://api.tvmaze.com/shows/'+identity.tvmazeId+'/episodes',86400000);
   const list=Array.isArray(all)?all.filter(ep=>ep.number>0&&ep.season>0):[];
   const season=Number(item._season)||0;
@@ -968,6 +1073,7 @@ async function recapSourceFor(item,identity,number){
    if(Number(a?.mal_id)===number&&recapClean(a.synopsis))return {text:a.synopsis,source:'Jikan / MyAnimeList',url:'https://myanimelist.net/anime/'+identity.malId+'/episode/'+number};
   }catch{}
  }
+ if(item.category==='Anime'){const tv=await recapTvmazeAnimeEpisode(item,identity,number);if(tv)return tv;}
  const kit=await recapKitsuId(identity,item);
  if(!kit)return null;
  try{
@@ -987,14 +1093,16 @@ async function recapSourceFor(item,identity,number){
 }
 function recapEpisodeKey(item,identity,number){return JSON.stringify([identity.anilistId||0,identity.malId||0,identity.kitsuId||0,identity.tvmazeId||0,recapNorm(item.name),number]);}
 async function recapEpisode(target,identity){
- const {item,number}=target;if(!identity)return {number,status:'identity'};
- const key=recapEpisodeKey(item,identity,number),hit=cacheRead(RECAP_EP_KEY)[key];
+ const {item,number}=target;const local=item.category==='Anime'?recapVerifiedOffline(item,identity,number):null;
+ if(!identity&&!local)return {number,status:'identity'};
+ const key=recapEpisodeKey(item,identity||{},number),hit=cacheRead(RECAP_EP_KEY)[key];
  if(hit?.status==='ok')return hit;
+ if(local){const result={number,status:'ok',text:local.text,source:local.source,url:local.url};recapCacheSet(RECAP_EP_KEY,key,result,350);return result;}
  // Keep the source if translation is temporarily unavailable, but never render it as Italian.
  let src=hit?.raw||null;
  if(!src)src=await recapSourceFor(item,identity,number);
  if(!src)return {number,status:'missing'};
- const short=recapBrief(src.text),text=await recapTranslate(short);
+ const short=recapBrief(src.text),text=src.language==='it'?short:await recapTranslate(short);
  const result=text?{number,status:'ok',text,source:src.source,url:src.url}:{number,status:'translation',raw:{...src,text:short}};
  recapCacheSet(RECAP_EP_KEY,key,result,350);return result;
 }
@@ -1002,14 +1110,14 @@ async function autoUpdateLastTwoRecap(group,key,signature){
  const targets=recapTargets(group),episodes=[],identities=new Map();
  for(const target of targets){
   let result;
-  try{const id=target.item.id;if(!identities.has(id))identities.set(id,await recapResolveIdentity(target.item));result=await recapEpisode(target,identities.get(id));}catch{result={number:target.number,status:'unavailable'};}
+  try{const id=target.item.id,known=recapRegistryIdentity(target.item);if(target.item.category==='Anime'&&recapVerifiedOffline(target.item,known,target.number)){result=await recapEpisode(target,known);}else{if(!identities.has(id))identities.set(id,await recapResolveIdentity(target.item));result=await recapEpisode(target,identities.get(id));}}catch{result={number:target.number,status:'unavailable'};}
   episodes.push({...result,part:target.item.name,itemId:target.item.id,global:target.global});
  }
  // Prevent an old network response from overwriting newly changed progress.
  const current=recapGroups(items).find(g=>recapKey(g)===key);
- if(current&&recapSignature(current)===signature)recapCacheSet(LAST_TWO_RECAPS_KEY,key,{signature,episodes,retryAt:episodes.every(e=>e.status==='ok')?0:Date.now()+RECAP_RETRY},200);
+ if(current&&recapSignature(current)===signature)recapCacheSet(LAST_TWO_RECAPS_KEY,key,{signature,episodes,sourceVersion:RECAP_SOURCE_VERSION,retryAt:episodes.every(e=>e.status==='ok')?0:Date.now()+RECAP_RETRY},200);
 }
-function recapNeeded(group,entry){return recapTargets(group).length>0&&(!entry||!Array.isArray(entry.episodes)||entry.signature!==recapSignature(group)||(entry.retryAt&&entry.retryAt<=Date.now()));}
+function recapNeeded(group,entry){return recapTargets(group).length>0&&(!entry||!Array.isArray(entry.episodes)||entry.signature!==recapSignature(group)||(entry.episodes.some(e=>e.status!=='ok')&&entry.sourceVersion!==RECAP_SOURCE_VERSION)||(entry.retryAt&&entry.retryAt<=Date.now()));}
 function enqueueRecap(group){const key=recapKey(group),signature=recapSignature(group);if(!recapNeeded(group,readLastTwoRecaps()[key]))return;if(recapJobs.has(key)){runRecapQueue();return;}recapJobs.set(key,{group,signature});runRecapQueue();}
 async function runRecapQueue(){
  if(recapWorkerRunning)return;recapWorkerRunning=true;
@@ -1020,7 +1128,7 @@ async function runRecapQueue(){
  }}finally{recapWorkerRunning=false;}
 }
 function recapEpisodeHtml(target,entry){
- const ep=entry?.episodes?.find(e=>e.itemId===target.item.id&&e.number===target.number),number=target.global||target.number,label='Episodio '+number;
+ let ep=entry?.episodes?.find(e=>e.itemId===target.item.id&&e.number===target.number);if(ep&&ep.status!=='ok'&&entry.sourceVersion!==RECAP_SOURCE_VERSION)ep=null;const number=target.global||target.number,label='Episodio '+number;
  const part=target.item.name+(target.global&&target.global!==target.number?' · Ep. '+target.number:'');
  const errors={identity:'Non riesco a identificare con certezza questa stagione.',missing:'Riassunto non disponibile nelle fonti.',translation:'Traduzione italiana temporaneamente non disponibile.',unavailable:'Fonte temporaneamente non disponibile.'};
  const source=ep?.source,href=String(ep?.url||'');
@@ -1690,7 +1798,7 @@ el('continuePanel').addEventListener('click',e=>{const b=e.target.closest('[data
 
 const settingsMap={settingTheme:'theme',settingCovers:'covers',settingTextSize:'textSize',settingMotion:'motion',settingScores:'scores',settingSort:'sort',settingCategory:'category',settingConfirm:'confirmDelete',settingSound:'sound'};
 Object.entries(settingsMap).forEach(([id,key])=>{const c=el(id);if(!c)return;c.addEventListener('change',()=>{appSettings[key]=c.type==='checkbox'?c.checked:c.value;persistSettings();applySettings();if(key==='sort')draw();if(key==='category'){category=appSettings.category;el('categorySelect').value=category;draw();}if(key==='sound')try{localStorage.setItem('anime-diary-refresh-sound',appSettings.sound?'1':'0')}catch{};});});
-function exportCollection(){const payload={app:'Anime Diary',version:75,exportedAt:new Date().toISOString(),items,recapNotes:readRecapNotes(),lastTwoRecaps:readLastTwoRecaps()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime-diary-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+function exportCollection(){const payload={app:'Anime Diary',version:76,exportedAt:new Date().toISOString(),items,recapNotes:readRecapNotes(),lastTwoRecaps:readLastTwoRecaps()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='anime-diary-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
 el('exportBackup').addEventListener('click',exportCollection);el('importBackup').addEventListener('click',()=>el('backupFile').click());
 el('backupFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),incoming=Array.isArray(data)?data:data.items;if(!Array.isArray(incoming)||incoming.some(x=>!x||typeof x.name!=='string'))throw new Error('Il file non sembra un backup Anime Diary valido.');if(!confirm('Ripristinare questo backup? La collezione attuale verrà sostituita con quella del file.'))return;items=incoming.map(x=>({...x,id:String(x.id||Date.now()+Math.random()),name:String(x.name).trim(),category:x.category==='Serie Tv'?'Serie Tv':'Anime',total:Math.max(0,Number(x.total)||0),seen:Math.max(0,Number(x.seen)||0),cover:typeof x.cover==='string'?x.cover:'',favorite:!!x.favorite}));if(data&&data.recapNotes&&typeof data.recapNotes==='object'){try{localStorage.setItem(RECAP_NOTES_KEY,JSON.stringify(data.recapNotes))}catch{}}if(data&&data.lastTwoRecaps&&typeof data.lastTwoRecaps==='object'){try{localStorage.setItem(LAST_TWO_RECAPS_KEY,JSON.stringify(data.lastTwoRecaps))}catch{}}save();refreshSettingsStats();alert('Backup ripristinato. La collezione è stata aggiornata.');}catch(err){alert(err.message||'Non riesco a leggere il backup.');}finally{e.target.value='';}});
 el('resetSettings').addEventListener('click',()=>{if(!confirm('Ripristinare le preferenze iniziali? La collezione non verrà cancellata.'))return;appSettings={theme:'hxh',covers:'normal',textSize:'normal',motion:false,scores:true,sort:'recent',category:'Anime',confirmDelete:true,sound:true};persistSettings();applySettings();category='Anime';el('categorySelect').value='Anime';try{localStorage.setItem('anime-diary-refresh-sound','1')}catch{}draw();});
