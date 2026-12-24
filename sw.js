@@ -1,6 +1,6 @@
-const CACHE="anime-diary-anilist-multiapi-v83";
+const CACHE="anime-diary-anilist-multiapi-v84";
 const SCOPE=new URL(self.registration.scope);
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./anime-diary-banner.jpg","./sunset.css","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
+const FILES=["./diario.mp4?v=84","./sprint.mp4?v=84","./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./anime-diary-banner.jpg","./sunset.css","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 const shell=new URL("./index.html",SCOPE).href;
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
@@ -31,11 +31,11 @@ async function fetchShell(request){
 async function serveAsset(request){
  const cache=await caches.open(CACHE);
  const range=request.headers.get("Range"),cached=await cache.match(request,{ignoreVary:true});
- if(range&&cached&&new URL(request.url).pathname.endsWith(".mp3")){
+ if(range&&cached&&/\.(mp3|mp4)$/.test(new URL(request.url).pathname)){
   const bytes=await cached.arrayBuffer(),m=/^bytes=(\d*)-(\d*)$/.exec(range);
   if(m&&(m[1]||m[2])){
    const size=bytes.byteLength,start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),end=m[1]&&m[2]?Math.min(Number(m[2]),size-1):size-1;
-   if(start<=end&&start<size)return new Response(bytes.slice(start,end+1),{status:206,headers:{"Content-Type":cached.headers.get("Content-Type")||"audio/mpeg","Content-Range":`bytes ${start}-${end}/${size}`,"Content-Length":String(end-start+1),"Accept-Ranges":"bytes"}});
+   if(start<=end&&start<size)return new Response(bytes.slice(start,end+1),{status:206,headers:{"Content-Type":cached.headers.get("Content-Type")||(request.url.includes(".mp4")?"video/mp4":"audio/mpeg"),"Content-Range":`bytes ${start}-${end}/${size}`,"Content-Length":String(end-start+1),"Accept-Ranges":"bytes"}});
    return new Response(null,{status:416,headers:{"Content-Range":`bytes */${size}`}});
   }
  }
