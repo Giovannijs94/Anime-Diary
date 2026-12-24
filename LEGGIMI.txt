@@ -125,3 +125,12 @@ VERSIONE 78 - RIPRISTINO PULL-TO-REFRESH E AUDIO
 - Riproduzione sincrona al rilascio; il pulsante audio può riattivare e provare il suono. La preferenza audio rimane sincronizzata con Impostazioni.
 - Incorporati nell'HTML i byte identici del file MP3 originale già incluso nel progetto, senza generare o sostituire l'audio. Evita richieste Range/cache media per il suono su Safari.
 - Cache PWA V78, dati personali e riepiloghi invariati.
+
+V79 – SHŌNEN PREMIUM
+Restyling di Home, Riepilogo, Categorie, schede anime, creazione profilo e Impostazioni.
+Temi con anteprima: Shōnen Premium, Hunter × Hunter, One Piece, Dragon Ball,
+Solo Leveling, Nen, Phantom e Chiaro. Le preferenze esistenti sono mantenute.
+Schede personali da Home solo per titoli con ID riconosciuti; avanzamento per identità verificata.
+Feedback tattile opzionale solo sui browser che espongono la Vibration API.
+Nessuna nuova fonte API né richiesta automatica; copertine e banner già disponibili.
+Audio, animazione pull-to-refresh, dati locali e cache offline mantenuti.
