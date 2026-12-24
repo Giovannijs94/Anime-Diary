@@ -1,4 +1,4 @@
-const CACHE="anime-diary-anilist-multiapi-v78";
+const CACHE="anime-diary-anilist-multiapi-v79";
 const SCOPE=new URL(self.registration.scope);
 const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./anime-diary-banner.jpg","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 const shell=new URL("./index.html",SCOPE).href;
