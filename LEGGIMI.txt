@@ -92,3 +92,13 @@ VERSIONE 70 - REGISTRO IDENTITA' ANIME E TOTALE CONTINUITA'
 - Consigliati per te, tendenze, stagione corrente e risultati per genere/tag possono arricchire i conteggi attraverso il grafo ID, con limite di richieste per contenere il carico API. Le schede dettagliate tentano il calcolo della continuità completa e indicano quando il dato non è verificato.
 - Cache AniList e Service Worker aggiornati alla V70. Chiave dei dati personali invariata: otaku-diary-mobile-v2.
 - Verifiche locali: ZIP, sintassi dei 6 script JavaScript, test sintetici di separazione Hunter x Hunter 1999/2011 e Fullmetal Alchemist/Brotherhood e collegamento sequel Dr. Stone. API live non verificate end-to-end.
+
+VERSIONE 75 - RIEPILOGO DI RIPRESA
+- La scheda mostra soltanto gli ultimi due episodi registrati (uno se ne è stato visto soltanto uno).
+- Ogni episodio ha il proprio breve testo in italiano. Le sinossi sono recuperate da Jikan/MyAnimeList e Kitsu e vengono abbreviate e tradotte: non si genera una trama inventata e non si usa la trama generale dell'anime.
+- Il riepilogo usa gli ID salvati nella collezione o una ricerca prudente per titolo completo, anno e conteggio; i nuovi titoli conservano gli identificativi della fonte selezionata.
+- Nei gruppi di stagioni il riepilogo usa la cronologia nota e il progressivo complessivo quando le stagioni precedenti risultano completate. Una stagione senza identificazione certa non viene confusa con un remake.
+- Quando manca una singola sinossi o traduzione, l'altra rimane visibile. I tentativi non riusciti vengono riproposti dopo una pausa di 15 minuti alla riapertura/visualizzazione della scheda.
+- Caricamento solo delle schede visibili, coda sequenziale, cache per episodio, nessuna richiesta AniList dedicata al riepilogo. Supporto TVmaze per le serie TV identificabili, con attribuzione della fonte.
+- Cache PWA V75. Chiave dei dati personali invariata: otaku-diary-mobile-v2. Non occorre cancellare dati o reinstallare.
+- Verifiche: sintassi JavaScript, archivio ZIP e test della logica con risposte API simulate. Non è stato possibile verificare le API live e il rendering su iPhone.
