@@ -118,3 +118,10 @@ VERSIONE 77 - AUDIT STABILITÀ E IPHONE
 - Riepilogo: aggiornamento del solo pannello interessato al termine del recupero, senza ricostruire tutte le schede durante la lettura. Riepiloghi riusciti e fallback V76 conservati.
 - Service worker V77: banner incluso offline, cache circoscritta, aggiornamento anche con asset opzionale mancante, timeout HTML con fallback, supporto Range per l'audio già incluso.
 - Verificati sintassi JS, simulazione inizializzazione/interazioni principali, coda AniList bloccata e test V76 sui riepiloghi. Il browser di test locale non era disponibile: rendering Safari/iOS, tastiera reale, gesture e servizi live restano da verificare su dispositivo.
+
+VERSIONE 78 - RIPRISTINO PULL-TO-REFRESH E AUDIO
+- Ripristinata la zona di partenza del gesto nella parte alta della schermata. Il gesto viene riconosciuto solo all'inizio della vista attiva, nella direzione verso il basso; tastiera, modali, scroll orizzontale, scorrimento normale e navigazione restano esclusi.
+- La grafica originale del braccio parte dal bordo superiore, segue il trascinamento, scompare al rilascio o annullamento e aggiorna la pagina una sola volta oltre la soglia.
+- Riproduzione sincrona al rilascio; il pulsante audio può riattivare e provare il suono. La preferenza audio rimane sincronizzata con Impostazioni.
+- Incorporati nell'HTML i byte identici del file MP3 originale già incluso nel progetto, senza generare o sostituire l'audio. Evita richieste Range/cache media per il suono su Safari.
+- Cache PWA V78, dati personali e riepiloghi invariati.
