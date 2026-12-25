@@ -1,4 +1,4 @@
-const CACHE="anime-diary-anilist-multiapi-v95";
+const CACHE="anime-diary-anilist-multiapi-v96";
 const SCOPE=new URL(self.registration.scope);
 const FILES=["./hair-light87.webp","./forge86.webp","./warriors85.webp","./diario.mp4?v=84","./sprint.mp4?v=84","./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-180.png","./anime-diary-hxh-logo.png","./anime-diary-banner.jpg","./sunset.css","./luffy-rubber-arm.png","./strawhat-skull.png","./luffy-gomu-gomu-original.mp3"];
 const shell=new URL("./index.html",SCOPE).href;
